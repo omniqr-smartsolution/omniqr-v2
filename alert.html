@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniQR • SafeLane — Instant Alert</title>
+  <style>
+    :root {
+      --bg:#0b192c; --card:#142842; --border:#243b5a;
+      --accent:#00adb5; --teal:#5eead4; --sub:#99f6e4;
+      --text:#ffffff; --muted:#9fb0c7;
+      --warn-bg:#2b1620; --warn-border:#f87171;
+      --ok-bg:#0f2e2b; --ok-border:#2dd4bf;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px 14px 48px; }
+    .app { width:100%; max-width:460px; }
+    .top-nav { display:flex; justify-content:space-between; margin-bottom:12px; font-size:12px; }
+    .top-nav a { color:var(--teal); text-decoration:none; font-weight:700; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .tag { font-size:16px; font-weight:800; color:var(--teal); }
+    .pill { font-size:11px; padding:4px 9px; border-radius:999px; border:1px solid var(--border); color:var(--sub); }
+    .flex { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 5px; font-weight:600; }
+    select, input, textarea {
+      width:100%; padding:11px 12px; border-radius:10px;
+      border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13.5px;
+    }
+    textarea { min-height:76px; resize:vertical; }
+    .counter { font-size:11px; color:var(--muted); text-align:right; margin-top:4px; }
+    .btn { width:100%; margin-top:12px; padding:13px; border:none; border-radius:12px; background:#ef4444; color:#fff; font-weight:800; font-size:14.5px; cursor:pointer; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .btn-sec { background:transparent; border:1px solid var(--border); color:var(--teal); margin-top:8px; }
+    .banner { display:none; padding:11px 12px; border-radius:10px; font-size:12.5px; margin-top:10px; }
+    .ok { background:var(--ok-bg); border:1px solid var(--ok-border); color:var(--sub); }
+    .err { background:var(--warn-bg); border:1px solid var(--warn-border); color:#fecaca; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="top-nav">
+      <a href="index.html">← Hub</a>
+      <a href="activate.html" id="actNav">Activate Tag</a>
+    </nav>
+
+    <section class="card">
+      <div class="flex">
+        <div class="tag" id="tagVal">OMN-VEH-001</div>
+        <span class="pill" id="ownerBadge">Privacy Protected</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="routeInfo">Checking route status...</div>
+    </section>
+
+    <section class="card">
+      <form id="alertForm">
+        <label for="reasonId">Alert Type</label>
+        <select id="reasonId">
+          <option value="WRONG_PARKING">Wrong parking / blocking</option>
+          <option value="HELPFUL_ALERT">Helpful alert (lights / window / tyre)</option>
+          <option value="ACCIDENT_SOS">Accident / hit or emergency</option>
+          <option value="REMARK_OTHER">Remark / other</option>
+        </select>
+
+        <label for="senderName">Your Name (Optional — defaults to Unknown)</label>
+        <input id="senderName" maxlength="80" placeholder="Unknown" />
+
+        <label for="note">Remark (Max 25 words)</label>
+        <textarea id="note" placeholder="Short, clear context for the owner..."></textarea>
+        <div class="counter" id="wordCount">0 / 25 words</div>
+
+        <button class="btn" id="sendBtn" type="submit">Send Instant Alert 🚨</button>
+        <button class="btn btn-sec" id="abuseBtn" type="button">Report False / Prank Scan</button>
+      </form>
+
+      <div class="banner ok" id="okBanner"></div>
+      <div class="banner err" id="errBanner"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxAlS5NiTmqP6yLK_mHP4oj67m8cgcwQyZW2cuZxxI6jdQs4B5NVSA2Xud6ZdNpS74r/exec";
+    const COOLDOWN_MS = 600 * 1000;
+
+    const params = new URLSearchParams(window.location.search);
+    const raw = (params.get("tag") || "OMN-VEH-001").trim().toUpperCase().replace(/[_\s]+/g, "-");
+    const m = raw.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
+    const tag = m ? `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}` : "OMN-VEH-001";
+
+    document.getElementById("tagVal").textContent = tag;
+    document.getElementById("actNav").href = `activate.html?tag=${tag}`;
+
+    const noteEl = document.getElementById("note");
+    const countEl = document.getElementById("wordCount");
+    const sendBtn = document.getElementById("sendBtn");
+    const okEl = document.getElementById("okBanner");
+    const errEl = document.getElementById("errBanner");
+
+    function limitWords(text, maxWords = 25) {
+      return String(text || "").trim().split(/\s+/).filter(Boolean).slice(0, maxWords).join(" ");
+    }
+
+    noteEl.addEventListener("input", () => {
+      const words = noteEl.value.trim().split(/\s+/).filter(Boolean);
+      if (words.length > 25) noteEl.value = words.slice(0, 25).join(" ");
+      countEl.textContent = `${Math.min(words.length, 25)} / 25 words`;
+    });
+
+    const lockKey = `omniqr_cd_${tag}`;
+    function checkCooldown() {
+      const until = Number(localStorage.getItem(lockKey) || 0);
+      const rem = Math.ceil((until - Date.now()) / 1000);
+      if (rem > 0) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = `Cooldown Active (${rem}s)`;
+        return true;
+      }
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send Instant Alert 🚨";
+      return false;
+    }
+    checkCooldown();
+    setInterval(checkCooldown, 1000);
+
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}?tag=${encodeURIComponent(tag)}`);
+        const d = await res.json();
+        if (d.found) {
+          document.getElementById("ownerBadge").textContent = d.ownerMasked || "Masked";
+          document.getElementById("routeInfo").textContent = `Route: ${d.defaultRoute || "OWNER"} • Status: ${d.status || "ACTIVE"}`;
+        } else {
+          document.getElementById("routeInfo").textContent = "Tag not yet activated. Owner can activate via CoreSync.";
+        }
+      } catch (_) {
+        document.getElementById("routeInfo").textContent = "Privacy relay ready.";
+      }
+    })();
+
+    function reqId() {
+      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `al-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    document.getElementById("alertForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (checkCooldown()) return;
+      okEl.style.display = "none";
+      errEl.style.display = "none";
+      sendBtn.disabled = true;
+
+      const payload = {
+        action: "alert",
+        requestId: reqId(),
+        clientInfo: "alert_ui",
+        tag,
+        category: tag.split("-")[1],
+        reasonId: document.getElementById("reasonId").value,
+        senderName: document.getElementById("senderName").value.trim() || "Unknown",
+        note: limitWords(noteEl.value, 25),
+        locSource: "none"
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        localStorage.setItem(lockKey, String(Date.now() + COOLDOWN_MS));
+        okEl.style.display = "block";
+        okEl.textContent = `Alert queued for ${tag}. 10-minute anti-spam lock active.`;
+        checkCooldown();
+      } catch (_) {
+        errEl.style.display = "block";
+        errEl.textContent = "Failed to send alert. Retry.";
+        sendBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("abuseBtn").addEventListener("click", async () => {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "report_abuse", requestId: reqId(), tag, clientInfo: "alert_ui", details: "Reported false scan" })
+      });
+      okEl.style.display = "block";
+      okEl.textContent = "Abuse report logged.";
+    });
+  </script>
+</body>
+</html>
