@@ -277,4 +277,403 @@
             </div>
             <div class="field" style="margin-top:0;">
               <label for="website">Website</label>
-              <input id="website
+              <input id="website" type="url" maxlength="160" placeholder="https://example.com" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider" id="revExtra">
+          <div class="field" style="margin-top:0;">
+            <label for="businessName">Business Name</label>
+            <input id="businessName" type="text" maxlength="120" placeholder="OmniQR Studio" />
+          </div>
+          <div class="field">
+            <label for="googleReviewUrl">Google Review URL</label>
+            <input id="googleReviewUrl" type="url" maxlength="240" placeholder="https://g.page/r/..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="route">Default Alert Route</label>
+          <select id="route"></select>
+          <div class="route-note" id="routeNote"></div>
+        </div>
+
+        <label class="consent">
+          <input id="consent" type="checkbox" checked />
+          <span>I authorize OmniQR to process this record solely for masked alerts and one-time tag activation.</span>
+        </label>
+
+        <div class="submit-status" id="submitStatus" role="status"></div>
+        <button class="btn-primary" id="activateSafetyBtn" type="submit">Activate Safety System</button>
+      </form>
+    </section>
+
+    <section class="success-panel" id="postCard">
+      <h2>Activation Request Dispatched</h2>
+      <p>
+        <strong id="doneTag"></strong> was sent for <strong id="doneTab"></strong>.<br />
+        <span id="doneRemark" style="color:var(--teal);"></span><br />
+        <span style="font-size:11.5px;color:#cbd5e1;">Activation email sent if email is valid. Verify in Preview or Sheet.</span>
+      </p>
+      <div class="req-id" id="doneReqId"></div>
+      <div class="success-actions">
+        <a class="btn-primary" id="previewBtn" style="margin-top:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="#">Open Preview</a>
+        <button class="btn-secondary" id="closeBtn" type="button">Activate Another</button>
+      </div>
+    </section>
+
+    <div class="footer-note">Zero public phone exposure • Audit-logged activation</div>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxAlS5NiTmqP6yLK_mHP4oj67m8cgcwQyZW2cuZxxI6jdQs4B5NVSA2Xud6ZdNpS74r/exec";
+    const TABS = {
+      VEH: "Owners_VEH", KID: "Owners_KID", MED: "Owners_MED",
+      GAT: "Owners_GAT", KEY: "Owners_KEY", BAG: "Owners_BAG",
+      PET: "Owners_PET", CRD: "Owners_CRD", REV: "Owners_REV"
+    };
+
+    const ROUTE_PROFILES = {
+      VEH: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian (Recommended)" },
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Security / Gate Desk Escalation" }
+        ]
+      },
+      KID: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian (Priority)" },
+          { value: "FAMILY_FIRST", label: "Guardian / Family First" },
+          { value: "GUARD_DESK", label: "School / Gate Desk + Guardian" }
+        ]
+      },
+      MED: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Emergency + Family & Guardian (Priority)" },
+          { value: "FAMILY_FIRST", label: "Family / Caregiver First" },
+          { value: "OWNER", label: "Patient / Owner Direct" }
+        ]
+      },
+      GAT: {
+        defaultRoute: "GUARD_DESK",
+        options: [
+          { value: "GUARD_DESK", label: "Security / Gate Desk (Recommended)" },
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian" },
+          { value: "OWNER", label: "Owner Direct" }
+        ]
+      },
+      KEY: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian" },
+          { value: "GUARD_DESK", label: "Finder / Security Desk" }
+        ]
+      },
+      BAG: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian" },
+          { value: "GUARD_DESK", label: "Transit / Security Desk" }
+        ]
+      },
+      PET: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian (Recommended)" },
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Vet / Shelter Desk" }
+        ]
+      },
+      CRD: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Business Desk Escalation" }
+        ]
+      },
+      REV: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Store Manager Desk" }
+        ]
+      }
+    };
+
+    const ROUTE_NOTES = {
+      OWNER_FAMILY_GUARDIAN: "Dispatch: Masked alert goes to Owner and Family / Guardian.",
+      FAMILY_FIRST: "Dispatch: Priority alert goes to Family / Guardian first, then Owner.",
+      GUARD_DESK: "Dispatch: Routes to Security / Gate Desk with owner fallback.",
+      OWNER: "Dispatch: Direct masked alert to registered owner."
+    };
+
+    const val = (id) => (document.getElementById(id)?.value ?? "").trim();
+
+    const catEl = document.getElementById("category");
+    const tagInputEl = document.getElementById("tagInput");
+    const routeEl = document.getElementById("route");
+    const routeNoteEl = document.getElementById("routeNote");
+    const errEl = document.getElementById("errorBox");
+    const submitStatusEl = document.getElementById("submitStatus");
+    const btnEl = document.getElementById("activateSafetyBtn");
+    const formEl = document.getElementById("actForm");
+    const shareUrlEl = document.getElementById("shareUrl");
+    const copyUrlBtn = document.getElementById("copyUrlBtn");
+    const qrImageLinkEl = document.getElementById("qrImageLink");
+
+    const trackedFields = [
+      tagInputEl,
+      document.getElementById("ownerName"),
+      document.getElementById("phone"),
+      document.getElementById("email"),
+      document.getElementById("assetLabel"),
+      document.getElementById("consent")
+    ].filter(Boolean);
+
+    function clearFieldErrors() {
+      trackedFields.forEach(el => el.classList.remove("field-error"));
+    }
+
+    function showError(msg, focusEl) {
+      clearFieldErrors();
+      errEl.textContent = `Error: ${msg}`;
+      errEl.style.display = "block";
+
+      submitStatusEl.className = "submit-status";
+      submitStatusEl.textContent = `Error: ${msg}`;
+      submitStatusEl.style.display = "block";
+
+      if (focusEl) {
+        focusEl.classList.add("field-error");
+        focusEl.focus();
+      }
+      submitStatusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function setInfoStatus(msg) {
+      errEl.style.display = "none";
+      clearFieldErrors();
+      submitStatusEl.className = "submit-status info";
+      submitStatusEl.textContent = msg;
+      submitStatusEl.style.display = "block";
+    }
+
+    function syncRouteOptions(cat, preserveSelection = false) {
+      const profile = ROUTE_PROFILES[cat] || ROUTE_PROFILES.VEH;
+      const prev = routeEl.value;
+      routeEl.innerHTML = profile.options
+        .map(o => `<option value="${o.value}">${o.label}</option>`)
+        .join("");
+      if (preserveSelection && profile.options.some(o => o.value === prev)) {
+        routeEl.value = prev;
+      } else {
+        routeEl.value = profile.defaultRoute;
+      }
+      routeNoteEl.textContent = ROUTE_NOTES[routeEl.value] || "";
+    }
+
+    function parseTagFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const hashTag = (window.location.hash || "").replace(/^#/, "");
+      const raw = (params.get("tag") || params.get("t") || params.get("id") || hashTag || "")
+        .trim().toUpperCase().replace(/[_\s]+/g, "-");
+      if (!raw) return "";
+      const m = raw.match(/^OMN-([A-Z]{3})(?:-(XXX|\d+))?$/);
+      if (!m) return raw;
+      const suffix = m[2] === "XXX" ? "XXX" : (m[2] ? m[2].padStart(3, "0") : "XXX");
+      return `OMN-${m[1]}-${suffix}`;
+    }
+
+    function applyUrlTag(syncInput = true) {
+      const urlTag = parseTagFromUrl();
+      if (urlTag) {
+        const m = urlTag.match(/^OMN-([A-Z]{3})/);
+        if (m && TABS[m[1]]) catEl.value = m[1];
+        if (syncInput) tagInputEl.value = urlTag;
+      } else if (syncInput) {
+        tagInputEl.value = `OMN-${catEl.value}-XXX`;
+      }
+      syncRouteOptions(catEl.value, false);
+      syncCategoryUI(false);
+    }
+
+    function buildShareUrl(tagValue) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?tag=${encodeURIComponent(tagValue)}`;
+    }
+
+    function syncCategoryUI(updateUrlQuery = false) {
+      const cat = catEl.value;
+      const rawTag = (tagInputEl.value || `OMN-${cat}-XXX`).trim().toUpperCase().replace(/[_\s]+/g, "-");
+      const currentTag = rawTag || `OMN-${cat}-XXX`;
+
+      document.getElementById("displayTag").textContent = currentTag;
+      document.getElementById("tabHint").textContent = TABS[cat];
+      document.getElementById("alertNav").href = `alert.html?tag=${encodeURIComponent(currentTag)}`;
+      document.getElementById("familyBox").style.display = ["VEH", "KID", "MED", "PET"].includes(cat) ? "block" : "none";
+      document.getElementById("medExtra").style.display = cat === "MED" ? "block" : "none";
+      document.getElementById("crdExtra").style.display = cat === "CRD" ? "block" : "none";
+      document.getElementById("revExtra").style.display = cat === "REV" ? "block" : "none";
+      document.getElementById("assetLabel").textContent =
+        cat === "VEH" ? "Vehicle Registration" : cat === "GAT" ? "Gate / Unit Label" : "Asset Label";
+
+      const shareUrl = buildShareUrl(currentTag);
+      shareUrlEl.value = shareUrl;
+      qrImageLinkEl.href = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(shareUrl)}`;
+
+      if (updateUrlQuery && window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", `?tag=${encodeURIComponent(currentTag)}`);
+      }
+    }
+
+    catEl.addEventListener("change", () => {
+      tagInputEl.value = `OMN-${catEl.value}-XXX`;
+      syncRouteOptions(catEl.value, false);
+      syncCategoryUI(true);
+    });
+    routeEl.addEventListener("change", () => {
+      routeNoteEl.textContent = ROUTE_NOTES[routeEl.value] || "";
+    });
+    tagInputEl.addEventListener("input", () => syncCategoryUI(true));
+    window.addEventListener("popstate", () => applyUrlTag(true));
+    window.addEventListener("hashchange", () => applyUrlTag(true));
+
+    trackedFields.forEach(el => {
+      el.addEventListener("input", () => el.classList.remove("field-error"));
+      el.addEventListener("change", () => el.classList.remove("field-error"));
+    });
+
+    copyUrlBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrlEl.value);
+        copyUrlBtn.textContent = "Copied";
+        setTimeout(() => { copyUrlBtn.textContent = "Copy Link"; }, 1400);
+      } catch (_) {
+        shareUrlEl.select();
+        document.execCommand("copy");
+      }
+    });
+
+    applyUrlTag(true);
+
+    function makeRequestId() {
+      return (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `act-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    async function submitActivation() {
+      errEl.style.display = "none";
+      submitStatusEl.style.display = "none";
+      clearFieldErrors();
+
+      const cat = catEl.value;
+      const currentTag = (tagInputEl.value || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
+      const owner = val("ownerName");
+      const phone = val("phone").replace(/\D/g, "").slice(-10);
+      const email = val("email").toLowerCase();
+      const assetLabel = val("assetLabel");
+      const consent = !!document.getElementById("consent")?.checked;
+
+      if (!/^OMN-[A-Z]{3}-\d{3,}$/.test(currentTag)) {
+        return showError(`Enter a valid Tag ID (e.g. OMN-${cat}-001), not XXX.`, tagInputEl);
+      }
+      if (!owner) {
+        return showError("Enter full name.", document.getElementById("ownerName"));
+      }
+      if (phone.length !== 10) {
+        return showError("Enter a valid 10-digit mobile number.", document.getElementById("phone"));
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return showError("Enter a valid email address for activation & alerts.", document.getElementById("email"));
+      }
+      if (!assetLabel) {
+        return showError("Enter an asset label.", document.getElementById("assetLabel"));
+      }
+      if (!consent) {
+        return showError("Please confirm consent to activate your safety system.", document.getElementById("consent"));
+      }
+
+      const requestId = makeRequestId();
+      btnEl.disabled = true;
+      btnEl.textContent = "Activating Safety System...";
+      setInfoStatus(`Dispatching request (${requestId})...`);
+
+      const selectedRoute = routeEl.value;
+      const payload = {
+        action: "activate",
+        requestId,
+        clientInfo: "activate_ui",
+        tag: currentTag,
+        tagId: currentTag,
+        category: cat,
+        owner,
+        ownerName: owner,
+        phone,
+        mobile: phone,
+        email,
+        familyPhone: val("familyPhone").replace(/\D/g, "").slice(-10),
+        route: selectedRoute,
+        recipients: selectedRoute === "OWNER_FAMILY_GUARDIAN" ? ["OWNER", "FAMILY", "GUARDIAN"] : [selectedRoute],
+        assetLabel,
+        vehicleNo: assetLabel,
+        medProfile: val("medProfile"),
+        bloodGroup: val("bloodGroup"),
+        role: val("roleCompany"),
+        website: val("website"),
+        businessName: val("businessName"),
+        googleReviewUrl: val("googleReviewUrl"),
+        consent: true
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        document.getElementById("doneTag").textContent = currentTag;
+        document.getElementById("doneTab").textContent = TABS[cat];
+        document.getElementById("doneRemark").textContent = `Self registration by ${owner} • ${routeEl.options[routeEl.selectedIndex].text}`;
+        document.getElementById("doneReqId").textContent = `Request ID: ${requestId}`;
+        document.getElementById("previewBtn").href =
+          cat === "CRD" ? `card.html?tag=${encodeURIComponent(currentTag)}`
+          : cat === "REV" ? `review.html?tag=${encodeURIComponent(currentTag)}`
+          : `alert.html?tag=${encodeURIComponent(currentTag)}`;
+
+        document.getElementById("formCard").style.display = "none";
+        document.getElementById("postCard").style.display = "block";
+      } catch (err) {
+        showError(`Unable to reach the activation service (${err?.message || "network error"}).`, btnEl);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = "Activate Safety System";
+      }
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitActivation();
+    });
+
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      document.getElementById("postCard").style.display = "none";
+      document.getElementById("formCard").style.display = "block";
+      submitStatusEl.style.display = "none";
+      errEl.style.display = "none";
+      clearFieldErrors();
+      formEl.reset();
+      applyUrlTag(true);
+    });
+  </script>
+</body>
+</html>
