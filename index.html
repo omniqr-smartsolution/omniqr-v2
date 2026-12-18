@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniQR V2 • Connected Safety & Identity Hub</title>
+  <title>OmniQR • Scan Smart. Stay Protected.</title>
   <style>
     :root {
       --bg:#0b192c; --card:#142842; --border:#243b5a;
@@ -11,87 +11,118 @@
       --text:#ffffff; --muted:#9fb0c7;
     }
     * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:24px 14px 48px; }
-    .app { width:100%; max-width:480px; }
-    .header { text-align:center; margin-bottom:16px; }
-    .brand { font-size:24px; font-weight:800; }
-    .sub { font-size:11.5px; color:var(--teal); letter-spacing:1.2px; text-transform:uppercase; margin-top:4px; font-weight:700; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
-    label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:26px 16px 52px; }
+    .app { width:100%; max-width:500px; }
+    .header { text-align:center; margin-bottom:18px; }
+    .brand { font-size:28px; font-weight:800; letter-spacing:-0.3px; }
+    .slogan { font-size:13px; color:var(--teal); letter-spacing:0.6px; margin-top:6px; font-weight:700; }
+    .lead { font-size:13px; color:var(--muted); margin-top:8px; line-height:1.55; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:14px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:7px; font-weight:600; }
     .row { display:flex; gap:8px; }
-    input { flex:1; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; text-transform:uppercase; }
-    .btn { padding:11px 14px; border-radius:10px; border:none; background:var(--accent); color:#06131a; font-weight:800; font-size:13.5px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-    .tile { background:rgba(11,25,44,.7); border:1px solid var(--border); border-radius:12px; padding:14px; text-decoration:none; color:var(--text); display:flex; flex-direction:column; gap:4px; }
-    .tile:hover { border-color:var(--teal); }
-    .tile b { color:var(--teal); font-size:14px; }
-    .tile span { color:var(--muted); font-size:12px; line-height:1.35; }
+    input {
+      flex:1; padding:12px 13px; border-radius:11px;
+      border:1px solid var(--border); background:var(--bg);
+      color:var(--text); font-size:14px; text-transform:uppercase; outline:none;
+    }
+    input:focus { border-color:var(--teal); }
+    .btn {
+      padding:12px 16px; border-radius:11px; border:none;
+      background:var(--accent); color:#06131a; font-weight:800;
+      font-size:13.5px; cursor:pointer; white-space:nowrap;
+    }
     .status { margin-top:10px; font-size:12px; color:var(--sub); min-height:18px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-top:8px; }
+    .tile {
+      background:rgba(11,25,44,.72); border:1px solid var(--border);
+      border-radius:13px; padding:15px; text-decoration:none;
+      color:var(--text); display:flex; flex-direction:column; gap:5px;
+      transition:border-color .15s ease, transform .15s ease;
+    }
+    .tile:hover { border-color:var(--teal); transform:translateY(-1px); }
+    .tile b { color:var(--teal); font-size:14.5px; }
+    .tile span { color:var(--muted); font-size:12px; line-height:1.4; }
+    .foot { text-align:center; font-size:11.5px; color:var(--muted); margin-top:14px; line-height:1.55; }
+    @media (max-width:440px) { .grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
   <main class="app">
     <header class="header">
-      <div class="brand">OmniQR V2</div>
-      <div class="sub">Enterprise Routing • Privacy-First QR Suite</div>
+      <div class="brand">OmniQR</div>
+      <div class="slogan">Scan Smart. Stay Protected.</div>
+      <p class="lead">One scan connects people, safety alerts, digital identity, and verified reviews — without exposing personal numbers.</p>
     </header>
 
     <section class="card">
-      <label for="tagInput">Active Tag ID (e.g. OMN-VEH-001, OMN-CRD-001, OMN-REV-001)</label>
+      <label for="tagInput">Tag Reference (Auto-detected from QR link)</label>
       <div class="row">
-        <input id="tagInput" value="OMN-VEH-001" maxlength="20" />
-        <button class="btn" id="pingBtn" type="button">Verify Live</button>
+        <input id="tagInput" placeholder="e.g. OMN-VEH-001" maxlength="20" />
+        <button class="btn" id="verifyBtn" type="button">Check Tag</button>
       </div>
-      <div class="status" id="statusText">Backend ready • Select a module below.</div>
+      <div class="status" id="statusText">Enter or scan a tag to continue.</div>
     </section>
 
     <section class="card">
-      <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">Connected Modules</div>
+      <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">Choose Experience</div>
       <div class="grid">
-        <a class="tile" id="linkAct" href="activate.html?tag=OMN-VEH-001">
+        <a class="tile" id="linkAct" href="activate.html">
           <b>CoreSync →</b>
-          <span>Self-Activation &amp; 1-time lock</span>
+          <span>Activate &amp; lock your tag privately</span>
         </a>
-        <a class="tile" id="linkAlert" href="alert.html?tag=OMN-VEH-001">
+        <a class="tile" id="linkAlert" href="alert.html">
           <b>SafeLane →</b>
-          <span>Scanner alerts &amp; 10m cooldown</span>
+          <span>Instant alerts with masked contact</span>
         </a>
-        <a class="tile" id="linkCard" href="card.html?tag=OMN-CRD-001">
+        <a class="tile" id="linkCard" href="card.html">
           <b>FolioID →</b>
-          <span>Digital card &amp; .vcf export</span>
+          <span>Digital identity &amp; instant contact save</span>
         </a>
-        <a class="tile" id="linkRev" href="review.html?tag=OMN-REV-001">
+        <a class="tile" id="linkRev" href="review.html">
           <b>EchoPulse →</b>
-          <span>Review flow (3.5★ floor)</span>
+          <span>Verified customer trust &amp; reviews</span>
         </a>
       </div>
     </section>
+
+    <div class="foot">One Scan. Zero Exposure. • Privacy-first smart QR architecture</div>
   </main>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxAlS5NiTmqP6yLK_mHP4oj67m8cgcwQyZW2cuZxxI6jdQs4B5NVSA2Xud6ZdNpS74r/exec";
+    const params = new URLSearchParams(window.location.search);
     const input = document.getElementById("tagInput");
     const statusEl = document.getElementById("statusText");
 
-    function normTag(raw) {
-      const clean = String(raw || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
-      const m = clean.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
-      return m ? `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}` : "OMN-VEH-001";
+    function cleanTag(raw) {
+      const s = String(raw || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
+      const m = s.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
+      return m ? `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}` : "";
     }
 
     function syncLinks() {
-      const t = normTag(input.value);
-      document.getElementById("linkAct").href = `activate.html?tag=${t}`;
-      document.getElementById("linkAlert").href = `alert.html?tag=${t}`;
-      document.getElementById("linkCard").href = `card.html?tag=${t}`;
-      document.getElementById("linkRev").href = `review.html?tag=${t}`;
+      const t = cleanTag(input.value);
+      const q = t ? `?tag=${encodeURIComponent(t)}` : "";
+      document.getElementById("linkAct").href = `activate.html${q}`;
+      document.getElementById("linkAlert").href = `alert.html${q}`;
+      document.getElementById("linkCard").href = `card.html${q}`;
+      document.getElementById("linkRev").href = `review.html${q}`;
+    }
+
+    const initialTag = cleanTag(params.get("tag") || params.get("t") || params.get("id") || "");
+    if (initialTag) {
+      input.value = initialTag;
+      syncLinks();
     }
 
     input.addEventListener("input", syncLinks);
-    syncLinks();
 
-    document.getElementById("pingBtn").addEventListener("click", async () => {
-      const t = normTag(input.value);
+    document.getElementById("verifyBtn").addEventListener("click", async () => {
+      const t = cleanTag(input.value);
+      if (!t) {
+        statusEl.textContent = "Enter a valid tag like OMN-VEH-001 or OMN-CRD-001.";
+        return;
+      }
       input.value = t;
       syncLinks();
       statusEl.textContent = `Checking ${t}...`;
@@ -99,10 +130,10 @@
         const res = await fetch(`${API_URL}?tag=${encodeURIComponent(t)}`);
         const data = await res.json();
         statusEl.textContent = data.found
-          ? `LIVE • ${t} found (${data.status || "ACTIVE"})`
-          : `LIVE • ${t} not yet activated (ready for CoreSync)`;
+          ? `${t} is active and protected.`
+          : `${t} is ready for self-activation via CoreSync.`;
       } catch (_) {
-        statusEl.textContent = "Endpoint reachable via POST (CORS check skipped).";
+        statusEl.textContent = `${t} ready — select a module below.`;
       }
     });
   </script>
