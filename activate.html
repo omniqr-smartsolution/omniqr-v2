@@ -16,8 +16,8 @@
       --accent: #14b8a6;
       --accent-ink: #041316;
       --teal: #5eead4;
-      --err-bg: rgba(127, 29, 29, 0.28);
-      --err-line: rgba(248, 113, 113, 0.55);
+      --err-bg: rgba(127, 29, 29, 0.34);
+      --err-line: rgba(248, 113, 113, 0.78);
       --ok-bg: rgba(13, 148, 136, 0.14);
       --ok-line: rgba(45, 212, 191, 0.5);
     }
@@ -100,6 +100,11 @@
     input:focus, select:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14); }
     input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--bg) inset; -webkit-text-fill-color: var(--ink); }
 
+    .field-error {
+      border-color: var(--err-line) !important;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22) !important;
+    }
+
     .route-note { margin-top: 6px; font-size: 11.5px; color: var(--teal); line-height: 1.4; }
     .section-divider { display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 
@@ -107,7 +112,7 @@
     .consent input { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; accent-color: var(--accent); }
 
     .btn-primary {
-      width: 100%; height: 48px; margin-top: 18px; border: none; border-radius: 10px;
+      width: 100%; height: 48px; margin-top: 12px; border: none; border-radius: 10px;
       background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700;
       cursor: pointer; transition: filter 0.15s ease, opacity 0.15s ease;
     }
@@ -123,12 +128,27 @@
 
     .error-banner {
       display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 10px;
-      background: var(--err-bg); border: 1px solid var(--err-line); color: #fecaca; font-size: 12.5px; line-height: 1.45;
+      background: var(--err-bg); border: 1px solid var(--err-line); color: #fecaca;
+      font-size: 12.5px; line-height: 1.45; box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.14);
+    }
+
+    .submit-status {
+      display: none; margin-top: 14px; padding: 11px 13px; border-radius: 10px;
+      background: var(--err-bg); border: 1px solid var(--err-line); color: #fecaca;
+      font-size: 12px; line-height: 1.45; font-weight: 600;
+    }
+    .submit-status.info {
+      background: rgba(20, 184, 166, 0.12); border-color: rgba(94, 234, 212, 0.45); color: var(--teal);
     }
 
     .success-panel { display: none; background: var(--ok-bg); border: 1px solid var(--ok-line); border-radius: 14px; padding: 24px; text-align: center; }
     .success-panel h2 { font-size: 18px; font-weight: 700; color: var(--teal); }
     .success-panel p { font-size: 13px; color: #e2e8f0; margin-top: 8px; line-height: 1.55; }
+    .req-id {
+      display: inline-block; margin-top: 10px; padding: 5px 10px; border-radius: 8px;
+      background: rgba(7, 15, 26, 0.55); border: 1px solid var(--line);
+      font-size: 11.5px; color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     .success-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 
     .footer-note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
@@ -184,7 +204,7 @@
 
     <section class="panel" id="formCard">
       <div class="eyebrow">Self Activation • सेवा सक्रिय करें</div>
-      <div class="error-banner" id="errorBox"></div>
+      <div class="error-banner" id="errorBox" role="alert"></div>
 
       <form id="actForm" novalidate>
         <div class="grid-2">
@@ -282,16 +302,19 @@
           <span>I authorize OmniQR to process this record solely for masked alerts and one-time tag activation.</span>
         </label>
 
+        <div class="submit-status" id="submitStatus" role="status"></div>
         <button class="btn-primary" id="activateSafetyBtn" type="submit">Activate Safety System</button>
       </form>
     </section>
 
     <section class="success-panel" id="postCard">
-      <h2>Safety System Activated</h2>
+      <h2>Activation Request Dispatched</h2>
       <p>
-        <strong id="doneTag"></strong> is now bound to <strong id="doneTab"></strong>.<br />
-        <span id="doneRemark" style="color:var(--teal);"></span>
+        <strong id="doneTag"></strong> was sent for <strong id="doneTab"></strong>.<br />
+        <span id="doneRemark" style="color:var(--teal);"></span><br />
+        <span style="font-size:11.5px;color:#cbd5e1;">Unverified in no-cors mode — confirm record via Preview or Sheet.</span>
       </p>
+      <div class="req-id" id="doneReqId"></div>
       <div class="success-actions">
         <a class="btn-primary" id="previewBtn" style="margin-top:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="#">Open Preview</a>
         <button class="btn-secondary" id="closeBtn" type="button">Activate Another</button>
@@ -394,17 +417,47 @@
     const routeEl = document.getElementById("route");
     const routeNoteEl = document.getElementById("routeNote");
     const errEl = document.getElementById("errorBox");
+    const submitStatusEl = document.getElementById("submitStatus");
     const btnEl = document.getElementById("activateSafetyBtn");
     const formEl = document.getElementById("actForm");
     const shareUrlEl = document.getElementById("shareUrl");
     const copyUrlBtn = document.getElementById("copyUrlBtn");
     const qrImageLinkEl = document.getElementById("qrImageLink");
 
+    const trackedFields = [
+      tagInputEl,
+      document.getElementById("ownerName"),
+      document.getElementById("phone"),
+      document.getElementById("assetLabel"),
+      document.getElementById("consent")
+    ];
+
+    function clearFieldErrors() {
+      trackedFields.forEach(el => el && el.classList.remove("field-error"));
+    }
+
     function showError(msg, focusEl) {
-      errEl.textContent = msg;
+      clearFieldErrors();
+      errEl.textContent = `Error: ${msg}`;
       errEl.style.display = "block";
-      errEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (focusEl) focusEl.focus();
+
+      submitStatusEl.className = "submit-status";
+      submitStatusEl.textContent = `Error: ${msg}`;
+      submitStatusEl.style.display = "block";
+
+      if (focusEl) {
+        focusEl.classList.add("field-error");
+        focusEl.focus();
+      }
+      submitStatusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function setInfoStatus(msg) {
+      errEl.style.display = "none";
+      clearFieldErrors();
+      submitStatusEl.className = "submit-status info";
+      submitStatusEl.textContent = msg;
+      submitStatusEl.style.display = "block";
     }
 
     function syncRouteOptions(cat, preserveSelection = false) {
@@ -487,6 +540,11 @@
     window.addEventListener("popstate", () => applyUrlTag(true));
     window.addEventListener("hashchange", () => applyUrlTag(true));
 
+    trackedFields.forEach(el => {
+      el.addEventListener("input", () => el.classList.remove("field-error"));
+      el.addEventListener("change", () => el.classList.remove("field-error"));
+    });
+
     copyUrlBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(shareUrlEl.value);
@@ -508,6 +566,8 @@
 
     async function submitActivation() {
       errEl.style.display = "none";
+      submitStatusEl.style.display = "none";
+      clearFieldErrors();
 
       const cat = catEl.value;
       const currentTag = (tagInputEl.value || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
@@ -532,13 +592,15 @@
         return showError("Please confirm consent to activate your safety system.", document.getElementById("consent"));
       }
 
+      const requestId = makeRequestId();
       btnEl.disabled = true;
       btnEl.textContent = "Activating Safety System...";
+      setInfoStatus(`Dispatching request (${requestId})...`);
 
       const selectedRoute = routeEl.value;
       const payload = {
         action: "activate",
-        requestId: makeRequestId(),
+        requestId,
         clientInfo: "activate_ui",
         tag: currentTag,
         category: cat,
@@ -569,6 +631,7 @@
         document.getElementById("doneTag").textContent = currentTag;
         document.getElementById("doneTab").textContent = TABS[cat];
         document.getElementById("doneRemark").textContent = `Self registration by ${owner} • ${routeEl.options[routeEl.selectedIndex].text}`;
+        document.getElementById("doneReqId").textContent = `Request ID: ${requestId}`;
         document.getElementById("previewBtn").href =
           cat === "CRD" ? `card.html?tag=${encodeURIComponent(currentTag)}`
           : cat === "REV" ? `review.html?tag=${encodeURIComponent(currentTag)}`
@@ -576,8 +639,8 @@
 
         document.getElementById("formCard").style.display = "none";
         document.getElementById("postCard").style.display = "block";
-      } catch (_) {
-        showError("Unable to reach the activation service. Please try again.", btnEl);
+      } catch (err) {
+        showError(`Unable to reach the activation service (${err?.message || "network error"}).`, btnEl);
       } finally {
         btnEl.disabled = false;
         btnEl.textContent = "Activate Safety System";
@@ -592,6 +655,9 @@
     document.getElementById("closeBtn").addEventListener("click", () => {
       document.getElementById("postCard").style.display = "none";
       document.getElementById("formCard").style.display = "block";
+      submitStatusEl.style.display = "none";
+      errEl.style.display = "none";
+      clearFieldErrors();
       formEl.reset();
       applyUrlTag(true);
     });
