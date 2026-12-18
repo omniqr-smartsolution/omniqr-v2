@@ -3,230 +3,539 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniQR • CoreSync — Self Activation</title>
+  <title>Self Activation • OmniQR</title>
   <style>
     :root {
-      --bg:#0b192c; --card:#142842; --border:#243b5a;
-      --accent:#00adb5; --teal:#5eead4; --sub:#99f6e4;
-      --text:#ffffff; --muted:#9fb0c7;
-      --warn-bg:#2b1620; --warn-border:#f87171;
-      --ok-bg:#0f2e2b; --ok-border:#2dd4bf;
+      --bg: #070f1a;
+      --surface: #0e1b2d;
+      --surface-2: #13233a;
+      --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(94, 234, 212, 0.45);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-ink: #041316;
+      --teal: #5eead4;
+      --err-bg: rgba(127, 29, 29, 0.28);
+      --err-line: rgba(248, 113, 113, 0.55);
+      --ok-bg: rgba(13, 148, 136, 0.14);
+      --ok-line: rgba(45, 212, 191, 0.5);
     }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px 14px 44px; }
-    .app { width:100%; max-width:460px; }
-    .header { text-align:center; margin-bottom:14px; }
-    .brand { font-size:21px; font-weight:800; }
-    .sub { font-size:11px; color:var(--teal); letter-spacing:1.2px; text-transform:uppercase; margin-top:4px; font-weight:700; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
-    .row-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .tag-val { font-size:16px; font-weight:800; color:var(--teal); }
-    .pill { font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; border:1px solid var(--border); color:var(--sub); background:rgba(11,25,44,.7); }
-    .trust-grid { display:grid; gap:8px; margin-top:12px; }
-    .trust-item { background:rgba(11,25,44,.65); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:12px; color:#e2e8f0; line-height:1.45; }
-    .trust-item b { color:var(--teal); display:block; margin-bottom:2px; }
-    label { display:block; font-size:12px; color:var(--muted); margin:11px 0 5px; font-weight:600; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(20, 184, 166, 0.14), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 28px 16px 64px;
+    }
+
+    .shell { width: 100%; max-width: 560px; margin: 0 auto; }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 76px 1fr 76px;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-link { font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
+    .nav-link:hover { color: var(--teal); }
+    .nav-right { text-align: right; }
+    .brand-center { text-align: center; }
+    .brand-center h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand-center p { font-size: 11.5px; color: var(--teal); margin-top: 4px; letter-spacing: 0.04em; font-weight: 500; }
+
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 14px; }
+    .eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+    .tag-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--line);
+    }
+    .tag-id { font-size: 18px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .badge {
+      font-size: 11px; font-weight: 600; color: var(--teal);
+      background: rgba(20, 184, 166, 0.1); border: 1px solid rgba(94, 234, 212, 0.25);
+      padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+    }
+
+    .share-bar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 12px; align-items: center; }
+    .share-url {
+      height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--muted); font-size: 11.5px; width: 100%;
+    }
+    .mini-btn {
+      height: 36px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--ink); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    .mini-btn:hover { border-color: var(--line-strong); color: var(--teal); }
+
+    .trust-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .trust-cell { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .trust-cell strong { display: block; font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+    .trust-cell span { display: block; font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .trust-cell .hi { margin-top: 4px; color: #cbd5e1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { margin-top: 14px; }
+    .grid-2 .field { margin-top: 0; }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    label .hint { font-weight: 400; color: var(--muted); margin-left: 4px; }
+
     input, select {
-      width:100%; padding:11px 12px; border-radius:10px;
-      border:1px solid var(--border); background:var(--bg);
-      color:var(--text); font-size:14px; outline:none;
+      width: 100%; height: 44px; padding: 0 13px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+      font-size: 14px; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    input:-webkit-autofill { -webkit-box-shadow:0 0 0 1000px var(--bg) inset; -webkit-text-fill-color:var(--text); }
-    .cond-box { display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); }
-    .consent-row { display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-size:12px; color:#cbd5e1; line-height:1.4; }
-    .consent-row input { width:auto; margin-top:2px; }
-    .btn { width:100%; margin-top:14px; padding:13px; border:none; border-radius:12px; background:var(--accent); color:#06131a; font-size:15px; font-weight:800; cursor:pointer; }
-    .btn:disabled { opacity:.45; cursor:not-allowed; }
-    .btn-ghost { background:transparent; color:var(--teal); border:1px solid var(--border); }
-    .alert-box { display:none; background:var(--warn-bg); border:1px solid var(--warn-border); color:#fecaca; padding:11px 12px; border-radius:10px; font-size:12.5px; margin-top:10px; }
-    .note { margin-top:10px; font-size:11.5px; color:var(--muted); text-align:center; line-height:1.45; }
-    .post-card { display:none; background:var(--ok-bg); border:1px solid var(--ok-border); border-radius:14px; padding:16px; margin-top:12px; }
-    .post-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
-    .home-link { display:block; text-align:center; margin-top:10px; font-size:12.5px; color:var(--teal); text-decoration:none; font-weight:700; }
+    input:focus, select:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14); }
+    input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--bg) inset; -webkit-text-fill-color: var(--ink); }
+
+    .route-note { margin-top: 6px; font-size: 11.5px; color: var(--teal); line-height: 1.4; }
+    .section-divider { display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+    .consent { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .consent input { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; accent-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%; height: 48px; margin-top: 18px; border: none; border-radius: 10px;
+      background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent;
+      color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-secondary:hover { border-color: var(--line-strong); color: var(--teal); }
+
+    .error-banner {
+      display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 10px;
+      background: var(--err-bg); border: 1px solid var(--err-line); color: #fecaca; font-size: 12.5px; line-height: 1.45;
+    }
+
+    .success-panel { display: none; background: var(--ok-bg); border: 1px solid var(--ok-line); border-radius: 14px; padding: 24px; text-align: center; }
+    .success-panel h2 { font-size: 18px; font-weight: 700; color: var(--teal); }
+    .success-panel p { font-size: 13px; color: #e2e8f0; margin-top: 8px; line-height: 1.55; }
+    .success-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
+
+    @media (max-width: 540px) {
+      .trust-row, .grid-2, .success-actions, .share-bar { grid-template-columns: 1fr; }
+      .topbar { grid-template-columns: 58px 1fr 58px; }
+    }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="header">
-      <div class="brand">OmniQR • CoreSync</div>
-      <div class="sub">Self-Activation • Connected Safety System</div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="nav-link" href="index.html">Hub</a>
+      <div class="brand-center">
+        <h1>Self Activation</h1>
+        <p>OmniQR • Scan Smart. Stay Protected.</p>
+      </div>
+      <a class="nav-link nav-right" id="alertNav" href="alert.html">Alerts</a>
     </header>
 
-    <section class="card">
-      <div class="row-top">
-        <div>
-          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Tag ID</div>
-          <div class="tag-val" id="displayTag">MISSING</div>
-        </div>
-        <span class="pill" id="tabHint">Tab: Owners_VEH</span>
+    <section class="panel">
+      <div class="eyebrow">Tag Context</div>
+      <div class="tag-strip">
+        <div class="tag-id" id="displayTag">OMN-VEH-XXX</div>
+        <span class="badge" id="tabHint">Owners_VEH</span>
       </div>
 
-      <div class="trust-grid">
-        <div class="trust-item">
-          <b>Adopting a Safety System</b>
-          You are activating a connected safety system built for instant response.<br/>
-          <span style="color:#9fb0c7;">आप त्वरित रिस्पॉन्स और सुरक्षा के लिए बना सिस्टम सक्रिय कर रहे हैं।</span>
+      <div class="share-bar">
+        <input class="share-url" id="shareUrl" type="text" readonly />
+        <button class="mini-btn" id="copyUrlBtn" type="button">Copy Link</button>
+        <a class="mini-btn" id="qrImageLink" target="_blank" rel="noopener">QR Image</a>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-cell">
+          <strong>Adopting Protection</strong>
+          <span>Links QR to instant alerts or card.</span>
+          <span class="hi">सुरक्षा सिस्टम चालू करें</span>
         </div>
-        <div class="trust-item">
-          <b>Number Hidden / मोबाइल नंबर गोपनीय</b>
-          Your mobile number is masked from public scanners.<br/>
-          <span style="color:#9fb0c7;">आपका मोबाइल नंबर स्कैनर को सीधे नहीं दिखता।</span>
+        <div class="trust-cell">
+          <strong>Number Hidden</strong>
+          <span>Masked from public scanners.</span>
+          <span class="hi">नंबर गोपनीय रहता है</span>
         </div>
-        <div class="trust-item">
-          <b>One-Time Tag Lock / सुरक्षित लॉक</b>
-          Once activated, duplicate registration on this tag is blocked.<br/>
-          <span style="color:#9fb0c7;">एक बार सक्रिय होने के बाद डुप्लीकेट रजिस्ट्रेशन ब्लॉक रहता है।</span>
+        <div class="trust-cell">
+          <strong>One-Time Lock</strong>
+          <span>Blocks duplicate re-registration.</span>
+          <span class="hi">डुप्लीकेट लॉक सक्रिय</span>
         </div>
       </div>
     </section>
 
-    <section class="card" id="formCard">
-      <div style="font-size:16px;font-weight:700;">Self-Activate Your Tag</div>
-      <div style="font-size:12.5px;color:var(--sub);margin-top:2px;">अपना टैग स्वयं सक्रिय करें</div>
-      <div class="alert-box" id="errorBox"></div>
+    <section class="panel" id="formCard">
+      <div class="eyebrow">Self Activation • सेवा सक्रिय करें</div>
+      <div class="error-banner" id="errorBox"></div>
 
       <form id="actForm" novalidate>
-        <label for="category">Category / श्रेणी</label>
-        <select id="category">
-          <option value="VEH">VEH — Vehicle Safety (Owners_VEH)</option>
-          <option value="KID">KID — Child Safety (Owners_KID)</option>
-          <option value="MED">MED — Medical / Senior Walk (Owners_MED)</option>
-          <option value="GAT">GAT — OmniDoor / Gate (Owners_GAT)</option>
-          <option value="KEY">KEY — Keys (Owners_KEY)</option>
-          <option value="BAG">BAG — Bag / Luggage (Owners_BAG)</option>
-          <option value="PET">PET — Pet Tag (Owners_PET)</option>
-          <option value="CRD">CRD — FolioID Digital Card (Owners_CRD)</option>
-          <option value="REV">REV — EchoPulse Review Tag (Owners_REV)</option>
-        </select>
-
-        <label for="ownerName">Owner / Guardian Name *</label>
-        <input id="ownerName" type="text" required maxlength="80" placeholder="e.g. Anmol Thakur" />
-
-        <label for="phone">Mobile Number (10-digit, Private) *</label>
-        <input id="phone" type="tel" required maxlength="15" placeholder="e.g. 9876543210" />
-
-        <label for="assetLabel" id="assetLabel">Vehicle Number *</label>
-        <input id="assetLabel" type="text" required maxlength="80" placeholder="e.g. CG 04 AB 1234" />
-
-        <div class="cond-box" id="familyBox">
-          <label for="familyPhone">Family / Emergency Contact (10-digit)</label>
-          <input id="familyPhone" type="tel" maxlength="15" placeholder="Optional emergency number" />
-          <div id="medExtra" style="display:none;">
-            <label for="medProfile">Medical / Care Profile</label>
-            <input id="medProfile" type="text" maxlength="120" placeholder="e.g. Dementia care, insulin alert" />
-            <label for="bloodGroup">Blood Group / Note</label>
-            <input id="bloodGroup" type="text" maxlength="40" placeholder="e.g. O+" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="VEH">Vehicle Safety</option>
+              <option value="KID">Child Safety</option>
+              <option value="MED">Medical Care</option>
+              <option value="GAT">Gate / Access</option>
+              <option value="KEY">Key Protection</option>
+              <option value="BAG">Luggage / Bag</option>
+              <option value="PET">Pet Tag</option>
+              <option value="CRD">Digital Card</option>
+              <option value="REV">Review Tag</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tagInput">Tag ID</label>
+            <input id="tagInput" type="text" maxlength="20" placeholder="OMN-VEH-XXX" />
           </div>
         </div>
 
-        <div id="crdExtra" style="display:none;">
-          <label for="roleCompany">Role / Company</label>
-          <input id="roleCompany" type="text" maxlength="100" placeholder="e.g. Founder • OmniQR" />
-          <label for="email">Email</label>
-          <input id="email" type="email" maxlength="120" placeholder="name@company.com" />
-          <label for="website">Website</label>
-          <input id="website" type="url" maxlength="160" placeholder="https://example.com" />
+        <div class="grid-2 field">
+          <div class="field" style="margin-top:0;">
+            <label for="ownerName">Full Name</label>
+            <input id="ownerName" type="text" required maxlength="80" placeholder="Anmol Thakur" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label for="phone">Mobile <span class="hint">(10-digit)</span></label>
+            <input id="phone" type="tel" required maxlength="15" placeholder="9876543210" />
+          </div>
         </div>
 
-        <div id="revExtra" style="display:none;">
-          <label for="businessName">Business Name *</label>
-          <input id="businessName" type="text" maxlength="120" placeholder="e.g. SafeLane Studio" />
-          <label for="googleReviewUrl">Google Review URL *</label>
-          <input id="googleReviewUrl" type="url" maxlength="240" placeholder="https://g.page/r/..." />
+        <div class="field">
+          <label for="assetLabel" id="assetLabel">Vehicle Registration</label>
+          <input id="assetLabel" type="text" required maxlength="80" placeholder="CG 04 AB 1234" />
         </div>
 
-        <label for="route">Default Alert Route</label>
-        <select id="route">
-          <option value="OWNER">Owner Direct</option>
-          <option value="FAMILY_FIRST">Family First (Emergency)</option>
-          <option value="GUARD_DESK">Security / Gate Desk</option>
-        </select>
+        <div class="section-divider" id="familyBox">
+          <div class="field" style="margin-top:0;">
+            <label for="familyPhone">Emergency Contact <span class="hint">(Family / Guardian)</span></label>
+            <input id="familyPhone" type="tel" maxlength="15" placeholder="10-digit family or guardian number" />
+          </div>
+          <div id="medExtra" style="display:none;">
+            <div class="grid-2 field">
+              <div class="field" style="margin-top:0;">
+                <label for="medProfile">Care Profile</label>
+                <input id="medProfile" type="text" maxlength="120" placeholder="Dementia, allergies" />
+              </div>
+              <div class="field" style="margin-top:0;">
+                <label for="bloodGroup">Blood Group</label>
+                <input id="bloodGroup" type="text" maxlength="40" placeholder="O+" />
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <label class="consent-row">
+        <div class="section-divider" id="crdExtra">
+          <div class="grid-2 field" style="margin-top:0;">
+            <div class="field" style="margin-top:0;">
+              <label for="roleCompany">Role / Company</label>
+              <input id="roleCompany" type="text" maxlength="100" placeholder="Founder • OmniQR" />
+            </div>
+            <div class="field" style="margin-top:0;">
+              <label for="email">Work Email</label>
+              <input id="email" type="email" maxlength="120" placeholder="name@company.com" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="website">Website</label>
+            <input id="website" type="url" maxlength="160" placeholder="https://example.com" />
+          </div>
+        </div>
+
+        <div class="section-divider" id="revExtra">
+          <div class="field" style="margin-top:0;">
+            <label for="businessName">Business Name</label>
+            <input id="businessName" type="text" maxlength="120" placeholder="OmniQR Studio" />
+          </div>
+          <div class="field">
+            <label for="googleReviewUrl">Google Review URL</label>
+            <input id="googleReviewUrl" type="url" maxlength="240" placeholder="https://g.page/r/..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="route">Default Alert Route</label>
+          <select id="route"></select>
+          <div class="route-note" id="routeNote"></div>
+        </div>
+
+        <label class="consent">
           <input id="consent" type="checkbox" checked />
-          <span>I authorize OmniQR to store these details strictly for privacy-masked alerts and tag activation.</span>
+          <span>I authorize OmniQR to process this record solely for masked alerts and one-time tag activation.</span>
         </label>
 
-        <button class="btn" id="submitBtn" type="submit">Activate Safety System / सक्रिय करें</button>
+        <button class="btn-primary" id="activateSafetyBtn" type="submit">Activate Safety System</button>
       </form>
-      <div class="note">No raw phone numbers are exposed on public scan pages.</div>
     </section>
 
-    <section class="post-card" id="postCard">
-      <div style="font-size:16px;font-weight:800;color:var(--teal);">Activated &amp; Locked ✓</div>
-      <p style="font-size:12.5px;color:#e2e8f0;margin-top:6px;line-height:1.5;">
-        Tag <b id="doneTag"></b> is registered in <b id="doneTab"></b>.<br/>
-        <span id="doneRemark" style="color:var(--sub);"></span>
+    <section class="success-panel" id="postCard">
+      <h2>Safety System Activated</h2>
+      <p>
+        <strong id="doneTag"></strong> is now bound to <strong id="doneTab"></strong>.<br />
+        <span id="doneRemark" style="color:var(--teal);"></span>
       </p>
-      <div class="post-actions">
-        <a class="btn" id="previewBtn" style="text-align:center;text-decoration:none;margin-top:0;" href="#">Open Preview</a>
-        <button class="btn btn-ghost" id="closeBtn" type="button" style="margin-top:0;">Close Session</button>
+      <div class="success-actions">
+        <a class="btn-primary" id="previewBtn" style="margin-top:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="#">Open Preview</a>
+        <button class="btn-secondary" id="closeBtn" type="button">Activate Another</button>
       </div>
-      <a class="home-link" href="index.html">Visit OmniQR Home →</a>
     </section>
+
+    <div class="footer-note">Zero public phone exposure • Audit-logged activation</div>
   </main>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxAlS5NiTmqP6yLK_mHP4oj67m8cgcwQyZW2cuZxxI6jdQs4B5NVSA2Xud6ZdNpS74r/exec";
     const TABS = {
-      VEH:"Owners_VEH", KID:"Owners_KID", MED:"Owners_MED",
-      GAT:"Owners_GAT", KEY:"Owners_KEY", BAG:"Owners_BAG",
-      PET:"Owners_PET", CRD:"Owners_CRD", REV:"Owners_REV"
+      VEH: "Owners_VEH", KID: "Owners_KID", MED: "Owners_MED",
+      GAT: "Owners_GAT", KEY: "Owners_KEY", BAG: "Owners_BAG",
+      PET: "Owners_PET", CRD: "Owners_CRD", REV: "Owners_REV"
     };
 
-    const params = new URLSearchParams(window.location.search);
-    const rawTag = (params.get("tag") || params.get("t") || params.get("id") || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
-    const tagMatch = rawTag.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
-    const currentTag = tagMatch ? `OMN-${tagMatch[1]}-${(tagMatch[2] || "001").padStart(3, "0")}` : "";
+    const ROUTE_PROFILES = {
+      VEH: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian (Recommended)" },
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Security / Gate Desk Escalation" }
+        ]
+      },
+      KID: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian (Priority)" },
+          { value: "FAMILY_FIRST", label: "Guardian / Family First" },
+          { value: "GUARD_DESK", label: "School / Gate Desk + Guardian" }
+        ]
+      },
+      MED: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Emergency + Family & Guardian (Priority)" },
+          { value: "FAMILY_FIRST", label: "Family / Caregiver First" },
+          { value: "OWNER", label: "Patient / Owner Direct" }
+        ]
+      },
+      GAT: {
+        defaultRoute: "GUARD_DESK",
+        options: [
+          { value: "GUARD_DESK", label: "Security / Gate Desk (Recommended)" },
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian" },
+          { value: "OWNER", label: "Owner Direct" }
+        ]
+      },
+      KEY: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian" },
+          { value: "GUARD_DESK", label: "Finder / Security Desk" }
+        ]
+      },
+      BAG: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian" },
+          { value: "GUARD_DESK", label: "Transit / Security Desk" }
+        ]
+      },
+      PET: {
+        defaultRoute: "OWNER_FAMILY_GUARDIAN",
+        options: [
+          { value: "OWNER_FAMILY_GUARDIAN", label: "Owner + Family & Guardian (Recommended)" },
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Vet / Shelter Desk" }
+        ]
+      },
+      CRD: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Business Desk Escalation" }
+        ]
+      },
+      REV: {
+        defaultRoute: "OWNER",
+        options: [
+          { value: "OWNER", label: "Owner Direct" },
+          { value: "GUARD_DESK", label: "Store Manager Desk" }
+        ]
+      }
+    };
+
+    const ROUTE_NOTES = {
+      OWNER_FAMILY_GUARDIAN: "Dispatch: Masked alert goes to Owner and Family / Guardian.",
+      FAMILY_FIRST: "Dispatch: Priority alert goes to Family / Guardian first, then Owner.",
+      GUARD_DESK: "Dispatch: Routes to Security / Gate Desk with owner fallback.",
+      OWNER: "Dispatch: Direct masked alert to registered owner."
+    };
 
     const catEl = document.getElementById("category");
+    const tagInputEl = document.getElementById("tagInput");
+    const routeEl = document.getElementById("route");
+    const routeNoteEl = document.getElementById("routeNote");
     const errEl = document.getElementById("errorBox");
-    const btnEl = document.getElementById("submitBtn");
+    const btnEl = document.getElementById("activateSafetyBtn");
+    const formEl = document.getElementById("actForm");
+    const shareUrlEl = document.getElementById("shareUrl");
+    const copyUrlBtn = document.getElementById("copyUrlBtn");
+    const qrImageLinkEl = document.getElementById("qrImageLink");
 
-    document.getElementById("displayTag").textContent = currentTag || "MISSING";
-    if (tagMatch && TABS[tagMatch[1]]) catEl.value = tagMatch[1];
+    function showError(msg, focusEl) {
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+      errEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (focusEl) focusEl.focus();
+    }
 
-    function syncCategoryUI() {
+    function syncRouteOptions(cat, preserveSelection = false) {
+      const profile = ROUTE_PROFILES[cat] || ROUTE_PROFILES.VEH;
+      const prev = routeEl.value;
+      routeEl.innerHTML = profile.options
+        .map(o => `<option value="${o.value}">${o.label}</option>`)
+        .join("");
+      if (preserveSelection && profile.options.some(o => o.value === prev)) {
+        routeEl.value = prev;
+      } else {
+        routeEl.value = profile.defaultRoute;
+      }
+      routeNoteEl.textContent = ROUTE_NOTES[routeEl.value] || "";
+    }
+
+    function parseTagFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const hashTag = (window.location.hash || "").replace(/^#/, "");
+      const raw = (params.get("tag") || params.get("t") || params.get("id") || hashTag || "")
+        .trim().toUpperCase().replace(/[_\s]+/g, "-");
+      if (!raw) return "";
+      const m = raw.match(/^OMN-([A-Z]{3})(?:-(XXX|\d+))?$/);
+      if (!m) return raw;
+      const suffix = m[2] === "XXX" ? "XXX" : (m[2] ? m[2].padStart(3, "0") : "XXX");
+      return `OMN-${m[1]}-${suffix}`;
+    }
+
+    function applyUrlTag(syncInput = true) {
+      const urlTag = parseTagFromUrl();
+      if (urlTag) {
+        const m = urlTag.match(/^OMN-([A-Z]{3})/);
+        if (m && TABS[m[1]]) catEl.value = m[1];
+        if (syncInput) tagInputEl.value = urlTag;
+      } else if (syncInput) {
+        tagInputEl.value = `OMN-${catEl.value}-XXX`;
+      }
+      syncRouteOptions(catEl.value, false);
+      syncCategoryUI(false);
+    }
+
+    function buildShareUrl(tagValue) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?tag=${encodeURIComponent(tagValue)}`;
+    }
+
+    function syncCategoryUI(updateUrlQuery = false) {
       const cat = catEl.value;
-      document.getElementById("tabHint").textContent = `Tab: ${TABS[cat]}`;
-      document.getElementById("familyBox").style.display = ["VEH","KID","MED"].includes(cat) ? "block" : "none";
+      const rawTag = (tagInputEl.value || `OMN-${cat}-XXX`).trim().toUpperCase().replace(/[_\s]+/g, "-");
+      const currentTag = rawTag || `OMN-${cat}-XXX`;
+
+      document.getElementById("displayTag").textContent = currentTag;
+      document.getElementById("tabHint").textContent = TABS[cat];
+      document.getElementById("alertNav").href = `alert.html?tag=${encodeURIComponent(currentTag)}`;
+      document.getElementById("familyBox").style.display = ["VEH", "KID", "MED", "PET"].includes(cat) ? "block" : "none";
       document.getElementById("medExtra").style.display = cat === "MED" ? "block" : "none";
       document.getElementById("crdExtra").style.display = cat === "CRD" ? "block" : "none";
       document.getElementById("revExtra").style.display = cat === "REV" ? "block" : "none";
       document.getElementById("assetLabel").textContent =
-        cat === "VEH" ? "Vehicle Number *" : cat === "GAT" ? "Flat / Door Label *" : "Asset / Tag Label *";
-    }
-    catEl.addEventListener("change", syncCategoryUI);
-    syncCategoryUI();
+        cat === "VEH" ? "Vehicle Registration" : cat === "GAT" ? "Gate / Unit Label" : "Asset Label";
 
-    if (!currentTag) {
-      errEl.style.display = "block";
-      errEl.textContent = "Valid tag link required (e.g. ?tag=OMN-VEH-001).";
-      btnEl.disabled = true;
+      const shareUrl = buildShareUrl(currentTag);
+      shareUrlEl.value = shareUrl;
+      qrImageLinkEl.href = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(shareUrl)}`;
+
+      if (updateUrlQuery && window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", `?tag=${encodeURIComponent(currentTag)}`);
+      }
     }
+
+    catEl.addEventListener("change", () => {
+      tagInputEl.value = `OMN-${catEl.value}-XXX`;
+      syncRouteOptions(catEl.value, false);
+      syncCategoryUI(true);
+    });
+    routeEl.addEventListener("change", () => {
+      routeNoteEl.textContent = ROUTE_NOTES[routeEl.value] || "";
+    });
+    tagInputEl.addEventListener("input", () => syncCategoryUI(true));
+    window.addEventListener("popstate", () => applyUrlTag(true));
+    window.addEventListener("hashchange", () => applyUrlTag(true));
+
+    copyUrlBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrlEl.value);
+        copyUrlBtn.textContent = "Copied";
+        setTimeout(() => { copyUrlBtn.textContent = "Copy Link"; }, 1400);
+      } catch (_) {
+        shareUrlEl.select();
+        document.execCommand("copy");
+      }
+    });
+
+    applyUrlTag(true);
 
     function makeRequestId() {
-      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `act-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      return (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `act-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
 
-    document.getElementById("actForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentTag) return;
+    async function submitActivation() {
+      errEl.style.display = "none";
 
+      const cat = catEl.value;
+      const currentTag = (tagInputEl.value || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
       const owner = document.getElementById("ownerName").value.trim();
       const phone = document.getElementById("phone").value.replace(/\D/g, "").slice(-10);
       const assetLabel = document.getElementById("assetLabel").value.trim();
-      const cat = catEl.value;
+      const consent = document.getElementById("consent").checked;
 
-      if (!owner || phone.length !== 10 || !assetLabel) {
-        errEl.style.display = "block";
-        errEl.textContent = "Name, valid 10-digit mobile number, and asset label are required.";
-        return;
+      if (!/^OMN-[A-Z]{3}-\d{3,}$/.test(currentTag)) {
+        return showError(`Enter a valid Tag ID (e.g. OMN-${cat}-001), not XXX.`, tagInputEl);
+      }
+      if (!owner) {
+        return showError("Enter full name.", document.getElementById("ownerName"));
+      }
+      if (phone.length !== 10) {
+        return showError("Enter a valid 10-digit mobile number.", document.getElementById("phone"));
+      }
+      if (!assetLabel) {
+        return showError("Enter an asset label.", document.getElementById("assetLabel"));
+      }
+      if (!consent) {
+        return showError("Please confirm consent to activate your safety system.", document.getElementById("consent"));
       }
 
-      errEl.style.display = "none";
       btnEl.disabled = true;
+      btnEl.textContent = "Activating Safety System...";
 
+      const selectedRoute = routeEl.value;
       const payload = {
         action: "activate",
         requestId: makeRequestId(),
@@ -236,7 +545,8 @@
         owner,
         phone,
         familyPhone: document.getElementById("familyPhone").value.replace(/\D/g, "").slice(-10),
-        route: document.getElementById("route").value,
+        route: selectedRoute,
+        recipients: selectedRoute === "OWNER_FAMILY_GUARDIAN" ? ["OWNER", "FAMILY", "GUARDIAN"] : [selectedRoute],
         assetLabel,
         medProfile: document.getElementById("medProfile").value.trim(),
         bloodGroup: document.getElementById("bloodGroup").value.trim(),
@@ -245,7 +555,7 @@
         website: document.getElementById("website").value.trim(),
         businessName: document.getElementById("businessName").value.trim(),
         googleReviewUrl: document.getElementById("googleReviewUrl").value.trim(),
-        consent: document.getElementById("consent").checked
+        consent: true
       };
 
       try {
@@ -258,27 +568,32 @@
 
         document.getElementById("doneTag").textContent = currentTag;
         document.getElementById("doneTab").textContent = TABS[cat];
-        document.getElementById("doneRemark").textContent = `Remark: Self registration by ${owner}`;
+        document.getElementById("doneRemark").textContent = `Self registration by ${owner} • ${routeEl.options[routeEl.selectedIndex].text}`;
         document.getElementById("previewBtn").href =
-          cat === "CRD" ? `card.html?tag=${currentTag}`
-          : cat === "REV" ? `review.html?tag=${currentTag}`
-          : `alert.html?tag=${currentTag}`;
+          cat === "CRD" ? `card.html?tag=${encodeURIComponent(currentTag)}`
+          : cat === "REV" ? `review.html?tag=${encodeURIComponent(currentTag)}`
+          : `alert.html?tag=${encodeURIComponent(currentTag)}`;
 
         document.getElementById("formCard").style.display = "none";
         document.getElementById("postCard").style.display = "block";
       } catch (_) {
-        errEl.style.display = "block";
-        errEl.textContent = "Network error. Please retry.";
+        showError("Unable to reach the activation service. Please try again.", btnEl);
       } finally {
         btnEl.disabled = false;
+        btnEl.textContent = "Activate Safety System";
       }
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitActivation();
     });
 
     document.getElementById("closeBtn").addEventListener("click", () => {
       document.getElementById("postCard").style.display = "none";
       document.getElementById("formCard").style.display = "block";
-      document.getElementById("actForm").reset();
-      syncCategoryUI();
+      formEl.reset();
+      applyUrlTag(true);
     });
   </script>
 </body>
