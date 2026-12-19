@@ -3,189 +3,243 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniQR • SafeLane — Instant Alert</title>
+  <title>OmniQR • Instant Alert</title>
   <style>
     :root {
-      --bg:#0b192c; --card:#142842; --border:#243b5a;
-      --accent:#00adb5; --teal:#5eead4; --sub:#99f6e4;
-      --text:#ffffff; --muted:#9fb0c7;
-      --warn-bg:#2b1620; --warn-border:#f87171;
-      --ok-bg:#0f2e2b; --ok-border:#2dd4bf;
+      --bg: #071321;
+      --card: #0e2036;
+      --card-2: #132944;
+      --border: #1f3b5c;
+      --text: #f8fafc;
+      --muted: #9fb2c8;
+      --teal: #5eead4;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
     }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px 14px 48px; }
-    .app { width:100%; max-width:460px; }
-    .top-nav { display:flex; justify-content:space-between; margin-bottom:12px; font-size:12px; }
-    .top-nav a { color:var(--teal); text-decoration:none; font-weight:700; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
-    .tag { font-size:16px; font-weight:800; color:var(--teal); }
-    .pill { font-size:11px; padding:4px 9px; border-radius:999px; border:1px solid var(--border); color:var(--sub); }
-    .flex { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 5px; font-weight:600; }
-    select, input, textarea {
-      width:100%; padding:11px 12px; border-radius:10px;
-      border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13.5px;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 14px 48px;
     }
-    textarea { min-height:76px; resize:vertical; }
-    .counter { font-size:11px; color:var(--muted); text-align:right; margin-top:4px; }
-    .btn { width:100%; margin-top:12px; padding:13px; border:none; border-radius:12px; background:#ef4444; color:#fff; font-weight:800; font-size:14.5px; cursor:pointer; }
-    .btn:disabled { opacity:.45; cursor:not-allowed; }
-    .btn-sec { background:transparent; border:1px solid var(--border); color:var(--teal); margin-top:8px; }
-    .banner { display:none; padding:11px 12px; border-radius:10px; font-size:12.5px; margin-top:10px; }
-    .ok { background:var(--ok-bg); border:1px solid var(--ok-border); color:var(--sub); }
-    .err { background:var(--warn-bg); border:1px solid var(--warn-border); color:#fecaca; }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .top-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; font-size: 13px;
+    }
+    .top-nav a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 14px;
+    }
+    .tag-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tag-title { font-size: 20px; font-weight: 800; color: var(--teal); }
+    .pill {
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .meta { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    select, textarea {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    textarea { min-height: 84px; resize: vertical; margin-top: 12px; }
+    .counter { text-align: right; font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+    .btn-send {
+      width: 100%; margin-top: 14px; padding: 13px 16px;
+      border: 0; border-radius: 10px; background: var(--danger);
+      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-send:hover { background: var(--danger-hover); }
+    .btn-abuse {
+      width: 100%; margin-top: 10px; padding: 11px 14px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--card-2); color: #e2e8f0; font-size: 13.5px;
+      font-weight: 600; cursor: pointer;
+    }
+    .status-msg { margin-top: 12px; font-size: 13px; color: var(--teal); min-height: 18px; }
   </style>
 </head>
 <body>
-  <main class="app">
-    <nav class="top-nav">
+  <div class="wrap">
+    <div class="top-nav">
       <a href="index.html">← Hub</a>
-      <a href="activate.html" id="actNav">Activate Tag</a>
-    </nav>
+      <a id="activateLink" href="activate.html">Activate Tag</a>
+    </div>
 
-    <section class="card">
-      <div class="flex">
-        <div class="tag" id="tagVal">OMN-VEH-001</div>
-        <span class="pill" id="ownerBadge">Privacy Protected</span>
+    <div class="card">
+      <div class="tag-row">
+        <div class="tag-title" id="tagDisplay">OMN-VEH-001</div>
+        <div class="pill" id="maskDisplay">XXXXXX0000</div>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="routeInfo">Checking route status...</div>
-    </section>
+      <div class="meta" id="metaDisplay">Checking tag status...</div>
+    </div>
 
-    <section class="card">
-      <form id="alertForm">
-        <label for="reasonId">Alert Type</label>
-        <select id="reasonId">
-          <option value="WRONG_PARKING">Wrong parking / blocking</option>
-          <option value="HELPFUL_ALERT">Helpful alert (lights / window / tyre)</option>
-          <option value="ACCIDENT_SOS">Accident / hit or emergency</option>
-          <option value="REMARK_OTHER">Remark / other</option>
-        </select>
+    <div class="card">
+      <label for="alertType">Alert Type</label>
+      <select id="alertType"></select>
 
-        <label for="senderName">Your Name (Optional — defaults to Unknown)</label>
-        <input id="senderName" maxlength="80" placeholder="Unknown" />
+      <textarea id="noteInput" placeholder="Short, clear context for the owner..."></textarea>
+      <div class="counter" id="wordCounter">0 / 25 words</div>
 
-        <label for="note">Remark (Max 25 words)</label>
-        <textarea id="note" placeholder="Short, clear context for the owner..."></textarea>
-        <div class="counter" id="wordCount">0 / 25 words</div>
-
-        <button class="btn" id="sendBtn" type="submit">Send Instant Alert 🚨</button>
-        <button class="btn btn-sec" id="abuseBtn" type="button">Report False / Prank Scan</button>
-      </form>
-
-      <div class="banner ok" id="okBanner"></div>
-      <div class="banner err" id="errBanner"></div>
-    </section>
-  </main>
+      <button class="btn-send" id="sendBtn" type="button">Send Instant Alert 🚨</button>
+      <button class="btn-abuse" id="abuseBtn" type="button">Report False / Prank Scan</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+  </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxAlS5NiTmqP6yLK_mHP4oj67m8cgcwQyZW2cuZxxI6jdQs4B5NVSA2Xud6ZdNpS74r/exec";
-    const COOLDOWN_MS = 600 * 1000;
 
-    const params = new URLSearchParams(window.location.search);
-    const raw = (params.get("tag") || "OMN-VEH-001").trim().toUpperCase().replace(/[_\s]+/g, "-");
-    const m = raw.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
-    const tag = m ? `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}` : "OMN-VEH-001";
+    const ALERT_OPTIONS_BY_CAT = {
+      VEH: [
+        { id: "WRONG_PARKING", label: "Wrong parking / blocking" },
+        { id: "HELPFUL_ALERT", label: "Helpful alert (lights / window / tyre)" },
+        { id: "ACCIDENT_EMERGENCY", label: "Accident / hit or emergency" },
+        { id: "REMARK_OTHER", label: "Remark / other" }
+      ],
+      KID: [
+        { id: "KID_UNWELL", label: "Child unwell / needs medical help" },
+        { id: "KID_FOUND_SAFE", label: "Child found safely" },
+        { id: "KID_LOST_GUARDIAN", label: "Lost child / needs guardian" },
+        { id: "SCHOOL_DESK", label: "At school / security desk" }
+      ],
+      MED: [
+        { id: "ELDER_WALK_FALL", label: "Senior / old-age walk fall or unwell" },
+        { id: "HOSPITAL_SHIFT", label: "Shifting to hospital / urgent care" },
+        { id: "ALLERGY_MED_CHECK", label: "Allergy / medication check" },
+        { id: "CALL_FAMILY_NOW", label: "Call family / caregiver immediately" }
+      ],
+      GAT: [
+        { id: "GUEST_DOOR", label: "Guest / visitor at door" },
+        { id: "DELIVERY_PARCEL", label: "Delivery / parcel check-in" },
+        { id: "SERVICE_STAFF", label: "Technician / service staff at gate" },
+        { id: "URGENT_DOOR", label: "Urgent gate / society check" }
+      ],
+      KEY: [
+        { id: "KEY_FOUND", label: "Keys found / recovery" },
+        { id: "KEY_SECURITY_DESK", label: "Left at security / reception desk" },
+        { id: "KEY_REMARK", label: "Remark / other" }
+      ],
+      BAG: [
+        { id: "BAG_FOUND", label: "Bag / item found" },
+        { id: "BAG_SECURITY_DESK", label: "Handed to security / lost-and-found" },
+        { id: "BAG_REMARK", label: "Remark / other" }
+      ],
+      PET: [
+        { id: "PET_FOUND_SAFE", label: "Pet found / safe nearby" },
+        { id: "PET_INJURED", label: "Pet injured / needs vet help" },
+        { id: "PET_LOST", label: "Pet wandering / needs owner" },
+        { id: "PET_REMARK", label: "Remark / other" }
+      ]
+    };
 
-    document.getElementById("tagVal").textContent = tag;
-    document.getElementById("actNav").href = `activate.html?tag=${tag}`;
-
-    const noteEl = document.getElementById("note");
-    const countEl = document.getElementById("wordCount");
-    const sendBtn = document.getElementById("sendBtn");
-    const okEl = document.getElementById("okBanner");
-    const errEl = document.getElementById("errBanner");
-
-    function limitWords(text, maxWords = 25) {
-      return String(text || "").trim().split(/\s+/).filter(Boolean).slice(0, maxWords).join(" ");
+    function normalizeTag(raw) {
+      const clean = String(raw || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
+      const m = clean.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
+      if (!m) return "OMN-VEH-001";
+      return `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}`;
     }
 
+    const params = new URLSearchParams(location.search);
+    const tag = normalizeTag(params.get("tag"));
+    const cat = tag.split("-")[1] || "VEH";
+
+    if (cat === "CRD") location.replace(`card.html?tag=${encodeURIComponent(tag)}`);
+    if (cat === "REV") location.replace(`review.html?tag=${encodeURIComponent(tag)}`);
+
+    document.getElementById("tagDisplay").textContent = tag;
+    document.getElementById("activateLink").href = `activate.html?tag=${encodeURIComponent(tag)}`;
+
+    const selectEl = document.getElementById("alertType");
+    function syncOptionsForCategory(category) {
+      const opts = ALERT_OPTIONS_BY_CAT[category] || ALERT_OPTIONS_BY_CAT.VEH;
+      selectEl.innerHTML = "";
+      opts.forEach((opt, i) => {
+        const o = document.createElement("option");
+        o.value = opt.id;
+        o.textContent = opt.label;
+        if (i === 0) o.selected = true;
+        selectEl.appendChild(o);
+      });
+    }
+    syncOptionsForCategory(cat);
+
+    const noteEl = document.getElementById("noteInput");
+    const counterEl = document.getElementById("wordCounter");
     noteEl.addEventListener("input", () => {
       const words = noteEl.value.trim().split(/\s+/).filter(Boolean);
-      if (words.length > 25) noteEl.value = words.slice(0, 25).join(" ");
-      countEl.textContent = `${Math.min(words.length, 25)} / 25 words`;
+      counterEl.textContent = `${words.length} / 25 words`;
     });
 
-    const lockKey = `omniqr_cd_${tag}`;
-    function checkCooldown() {
-      const until = Number(localStorage.getItem(lockKey) || 0);
-      const rem = Math.ceil((until - Date.now()) / 1000);
-      if (rem > 0) {
-        sendBtn.disabled = true;
-        sendBtn.textContent = `Cooldown Active (${rem}s)`;
-        return true;
-      }
-      sendBtn.disabled = false;
-      sendBtn.textContent = "Send Instant Alert 🚨";
-      return false;
-    }
-    checkCooldown();
-    setInterval(checkCooldown, 1000);
-
-    (async () => {
+    async function loadTagMeta() {
       try {
         const res = await fetch(`${API_URL}?tag=${encodeURIComponent(tag)}`);
-        const d = await res.json();
-        if (d.found) {
-          document.getElementById("ownerBadge").textContent = d.ownerMasked || "Masked";
-          document.getElementById("routeInfo").textContent = `Route: ${d.defaultRoute || "OWNER"} • Status: ${d.status || "ACTIVE"}`;
+        const data = await res.json();
+        if (data && data.found) {
+          document.getElementById("maskDisplay").textContent = data.ownerMasked || "Protected";
+          document.getElementById("metaDisplay").textContent =
+            `Route: ${data.defaultRoute || "OWNER"} • Status: ${data.status || "ACTIVE"}`;
         } else {
-          document.getElementById("routeInfo").textContent = "Tag not yet activated. Owner can activate via CoreSync.";
+          document.getElementById("metaDisplay").textContent = "Tag not activated yet.";
         }
       } catch (_) {
-        document.getElementById("routeInfo").textContent = "Privacy relay ready.";
+        document.getElementById("metaDisplay").textContent = "Privacy Protected • Ready";
       }
-    })();
+    }
+    loadTagMeta();
 
-    function reqId() {
-      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `al-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    async function postPayload(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
     }
 
-    document.getElementById("alertForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (checkCooldown()) return;
-      okEl.style.display = "none";
-      errEl.style.display = "none";
-      sendBtn.disabled = true;
-
-      const payload = {
-        action: "alert",
-        requestId: reqId(),
-        clientInfo: "alert_ui",
-        tag,
-        category: tag.split("-")[1],
-        reasonId: document.getElementById("reasonId").value,
-        senderName: document.getElementById("senderName").value.trim() || "Unknown",
-        note: limitWords(noteEl.value, 25),
-        locSource: "none"
-      };
-
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("statusMsg");
+      statusEl.textContent = "Sending alert...";
       try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+        const data = await postPayload({
+          action: "alert",
+          requestId: `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          tag,
+          category: cat,
+          reasonId: selectEl.value,
+          note: noteEl.value.trim(),
+          clientInfo: "alert_ui"
         });
-        localStorage.setItem(lockKey, String(Date.now() + COOLDOWN_MS));
-        okEl.style.display = "block";
-        okEl.textContent = `Alert queued for ${tag}. 10-minute anti-spam lock active.`;
-        checkCooldown();
-      } catch (_) {
-        errEl.style.display = "block";
-        errEl.textContent = "Failed to send alert. Retry.";
-        sendBtn.disabled = false;
+        statusEl.textContent = data.ok
+          ? "Alert sent (Privacy Protected)."
+          : `Status: ${data.error || data.status || "LOCKED"}`;
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message || err}`;
       }
     });
 
     document.getElementById("abuseBtn").addEventListener("click", async () => {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "report_abuse", requestId: reqId(), tag, clientInfo: "alert_ui", details: "Reported false scan" })
-      });
-      okEl.style.display = "block";
-      okEl.textContent = "Abuse report logged.";
+      const statusEl = document.getElementById("statusMsg");
+      statusEl.textContent = "Reporting...";
+      try {
+        await postPayload({
+          action: "report_abuse",
+          requestId: `req_${Date.now()}`,
+          tag,
+          category: cat,
+          details: "Reported false/prank scan",
+          clientInfo: "alert_ui"
+        });
+        statusEl.textContent = "Reported to Rejection_Logs.";
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message || err}`;
+      }
     });
   </script>
 </body>
