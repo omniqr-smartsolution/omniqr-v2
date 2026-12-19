@@ -107,6 +107,7 @@
     .btn-sec:hover { border-color: var(--teal-touch); color: var(--teal-touch); }
     .jump-msg { font-size: 12.5px; color: var(--warn); min-height: 18px; margin-bottom: 24px; }
     .jump-msg.is-ok { color: var(--teal-touch); }
+    .jump-msg a { color: var(--teal-touch); font-weight: 700; text-decoration: underline; margin-left: 6px; }
 
     /* Directory */
     .toolbar {
@@ -255,7 +256,7 @@
 
     <form class="jump-box" id="jumpForm">
       <input id="tagInput" type="text" placeholder="Enter tag e.g. OMN-VEH-001" autocomplete="off" aria-label="Tag ID" />
-      <button type="submit" class="btn-primary">Open Tag</button>
+      <button type="submit" class="btn-primary" id="checkAvailBtn">Check Your Lucky Number Availability</button>
       <a href="activate.html" class="btn-sec">Activate new tag</a>
       <a href="alert.html?tag=OMN-VEH-001" class="btn-sec">Live Alert Demo</a>
       <button type="button" class="btn-sec" id="copySampleBtn">Copy sample URL</button>
@@ -449,13 +450,20 @@
   </div>
 
   <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAlS5NiTmqP6yLK_mHP4oj67m8cgcwQyZW2cuZxxI6jdQs4B5NVSA2Xud6ZdNpS74r/exec";
     const jumpForm = document.getElementById("jumpForm");
     const tagInput = document.getElementById("tagInput");
     const jumpMsg = document.getElementById("jumpMsg");
+    const checkAvailBtn = document.getElementById("checkAvailBtn");
 
     function setStatus(text, ok = false) {
       jumpMsg.textContent = text;
       jumpMsg.classList.toggle("is-ok", ok);
+    }
+
+    function setAvailableStatus(tag) {
+      jumpMsg.classList.add("is-ok");
+      jumpMsg.innerHTML = `${tag} is AVAILABLE — <a href="activate.html?tag=${encodeURIComponent(tag)}">Activate</a>`;
     }
 
     function parseTag(raw) {
@@ -472,15 +480,38 @@
       return `alert.html?tag=${encodeURIComponent(tag)}`;
     }
 
-    jumpForm.addEventListener("submit", (e) => {
+    jumpForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const parsed = parseTag(tagInput.value);
       if (!parsed) {
         setStatus("Format: OMN-VEH-001 (or pick a sample row below).", false);
         return;
       }
-      setStatus("", false);
-      location.href = targetForTag(parsed);
+
+      const prevText = checkAvailBtn.textContent;
+      checkAvailBtn.disabled = true;
+      checkAvailBtn.textContent = "Checking...";
+      setStatus("Checking availability...", true);
+
+      try {
+        const endpoint = `${APPS_SCRIPT_URL}?tag=${encodeURIComponent(parsed)}`;
+        const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP_ERROR");
+        const data = await res.json();
+
+        if (data && data.ok === true && data.found === true) {
+          setStatus(`${parsed} is ACTIVED/SOLD`, false);
+        } else if (data && data.ok === true && data.found === false) {
+          setAvailableStatus(parsed);
+        } else {
+          setStatus("Could not verify availability right now.", false);
+        }
+      } catch (_) {
+        setStatus("Could not verify availability right now.", false);
+      } finally {
+        checkAvailBtn.disabled = false;
+        checkAvailBtn.textContent = prevText;
+      }
     });
 
     document.getElementById("copySampleBtn").addEventListener("click", async () => {
