@@ -245,7 +245,7 @@
             <input id="email" type="email" required maxlength="120" placeholder="name@example.com" />
           </div>
           <div class="field" style="margin-top:0;">
-            <label for="assetLabel" id="assetLabel">Vehicle Registration</label>
+            <label for="assetLabel" id="assetLabelText">Vehicle Registration</label>
             <input id="assetLabel" type="text" required maxlength="80" placeholder="CG 04 AB 1234" />
           </div>
         </div>
@@ -521,7 +521,7 @@
       document.getElementById("medExtra").style.display = cat === "MED" ? "block" : "none";
       document.getElementById("crdExtra").style.display = cat === "CRD" ? "block" : "none";
       document.getElementById("revExtra").style.display = cat === "REV" ? "block" : "none";
-      document.getElementById("assetLabel").textContent =
+      document.getElementById("assetLabelText").textContent =
         cat === "VEH" ? "Vehicle Registration" : cat === "GAT" ? "Gate / Unit Label" : "Asset Label";
 
       const shareUrl = buildShareUrl(currentTag);
