@@ -3,138 +3,544 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniQR • Scan Smart. Stay Protected.</title>
+  <title>OmniQR • SafeLane</title>
   <style>
     :root {
-      --bg:#0b192c; --card:#142842; --border:#243b5a;
-      --accent:#00adb5; --teal:#5eead4; --sub:#99f6e4;
-      --text:#ffffff; --muted:#9fb0c7;
+      /* Editorial Cream Catalog (85%+) */
+      --bg: #f7f3ec;
+      --surface: #fcfaf6;
+      --surface-2: #efe9de;
+      --line: #ded5c5;
+      --ink: #231f1b;
+      --muted: #615950;
+
+      /* Subtle SafeLane Accent (~12–15%) */
+      --navy-touch: #0e2036;
+      --teal-touch: #0f766e;
+      --teal-wash: rgba(15, 118, 110, 0.08);
+      --teal-border: rgba(15, 118, 110, 0.25);
+      --warn: #b45309;
     }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:26px 16px 52px; }
-    .app { width:100%; max-width:500px; }
-    .header { text-align:center; margin-bottom:18px; }
-    .brand { font-size:28px; font-weight:800; letter-spacing:-0.3px; }
-    .slogan { font-size:13px; color:var(--teal); letter-spacing:0.6px; margin-top:6px; font-weight:700; }
-    .lead { font-size:13px; color:var(--muted); margin-top:8px; line-height:1.55; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:14px; }
-    label { display:block; font-size:12px; color:var(--muted); margin-bottom:7px; font-weight:600; }
-    .row { display:flex; gap:8px; }
-    input {
-      flex:1; padding:12px 13px; border-radius:11px;
-      border:1px solid var(--border); background:var(--bg);
-      color:var(--text); font-size:14px; text-transform:uppercase; outline:none;
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(960px 280px at 50% -50px, rgba(14, 32, 54, 0.06), transparent 72%),
+        var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.58;
+      padding: 32px 16px 72px;
     }
-    input:focus { border-color:var(--teal); }
-    .btn {
-      padding:12px 16px; border-radius:11px; border:none;
-      background:var(--accent); color:#06131a; font-weight:800;
-      font-size:13.5px; cursor:pointer; white-space:nowrap;
+    .page { max-width: 920px; margin: 0 auto; }
+
+    /* Header */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 30px;
+      flex-wrap: wrap;
     }
-    .status { margin-top:10px; font-size:12px; color:var(--sub); min-height:18px; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-top:8px; }
-    .tile {
-      background:rgba(11,25,44,.72); border:1px solid var(--border);
-      border-radius:13px; padding:15px; text-decoration:none;
-      color:var(--text); display:flex; flex-direction:column; gap:5px;
-      transition:border-color .15s ease, transform .15s ease;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 27px; font-weight: 700; letter-spacing: -0.4px;
+      color: var(--ink); line-height: 1;
     }
-    .tile:hover { border-color:var(--teal); transform:translateY(-1px); }
-    .tile b { color:var(--teal); font-size:14.5px; }
-    .tile span { color:var(--muted); font-size:12px; line-height:1.4; }
-    .foot { text-align:center; font-size:11.5px; color:var(--muted); margin-top:14px; line-height:1.55; }
-    @media (max-width:440px) { .grid { grid-template-columns:1fr; } }
+    .brand-tag {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--teal-touch);
+      background: var(--teal-wash); border: 1px solid var(--teal-border);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .nav-links { display: flex; gap: 15px; font-size: 13.5px; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--ink); text-decoration: none; opacity: 0.88; font-weight: 500; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--teal-touch); opacity: 1; outline: none; }
+    .nav-pill {
+      padding: 8px 15px; border-radius: 9px;
+      border: 1px solid var(--navy-touch); background: var(--navy-touch); color: var(--surface);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px -12px rgba(14, 32, 54, 0.55);
+    }
+    .nav-pill:hover { background: #142c49; }
+
+    /* Hero */
+    .intro { margin-bottom: 24px; }
+    .origin-line {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--teal-touch); font-weight: 700; margin-bottom: 10px;
+    }
+    .origin-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal-touch); }
+    .intro h1 {
+      margin: 0 0 11px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 4.5vw, 42px);
+      font-weight: 700; letter-spacing: -0.5px; line-height: 1.18;
+    }
+    .intro p { margin: 0; color: var(--muted); max-width: 68ch; font-size: 15.5px; }
+
+    /* Quick launch */
+    .jump-box {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; padding: 10px; margin-bottom: 8px;
+      box-shadow: 0 12px 28px -22px rgba(35, 31, 27, 0.35);
+    }
+    .jump-box input {
+      flex: 1 1 220px; background: var(--bg); border: 1px solid var(--line);
+      color: var(--ink); border-radius: 9px; padding: 10px 12px; font-size: 14px;
+      outline: none;
+    }
+    .jump-box input:focus { border-color: var(--teal-touch); }
+    .btn-primary {
+      background: var(--navy-touch); color: var(--surface); border: 1px solid var(--navy-touch);
+      border-radius: 9px; padding: 10px 15px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary:hover { background: #142c49; }
+    .btn-sec {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 9px; padding: 10px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-sec:hover { border-color: var(--teal-touch); color: var(--teal-touch); }
+    .jump-msg { font-size: 12.5px; color: var(--warn); min-height: 18px; margin-bottom: 24px; }
+    .jump-msg.is-ok { color: var(--teal-touch); }
+
+    /* Directory */
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .section-label {
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--muted); font-weight: 700; margin: 0;
+    }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--surface); border: 1px solid var(--line); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .filter-btn.active {
+      border-color: var(--navy-touch); color: var(--surface); background: var(--navy-touch); font-weight: 700;
+    }
+    .rows {
+      border: 1px solid var(--line); border-radius: 14px;
+      overflow: hidden; background: var(--surface); margin-bottom: 30px;
+      box-shadow: 0 14px 32px -24px rgba(35, 31, 27, 0.35);
+    }
+    .row {
+      display: grid; grid-template-columns: 74px 1fr auto; gap: 14px;
+      align-items: center; padding: 14px 17px; text-decoration: none;
+      color: var(--ink); border-bottom: 1px solid var(--line);
+      transition: background 0.14s ease;
+    }
+    .row:last-child { border-bottom: 0; }
+    .row:hover { background: var(--surface-2); }
+    .row.hidden { display: none; }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px; font-weight: 800; color: var(--teal-touch);
+      background: var(--teal-wash); border: 1px solid var(--teal-border);
+      padding: 4px 8px; border-radius: 7px; text-align: center;
+    }
+    .row-title { font-size: 14.5px; font-weight: 700; }
+    .row-sub { font-size: 12.5px; color: var(--muted); }
+    .arrow { color: var(--teal-touch); font-size: 15px; font-weight: 700; }
+
+    /* Pillars */
+    .trust-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px; margin-bottom: 26px;
+    }
+    .trust-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-top: 2px solid var(--teal-touch);
+      border-radius: 14px; padding: 17px;
+      box-shadow: 0 10px 24px -22px rgba(35, 31, 27, 0.3);
+    }
+    .trust-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--teal-touch); background: var(--teal-wash);
+      border: 1px solid var(--teal-border); padding: 3px 8px; border-radius: 999px;
+      margin-bottom: 9px;
+    }
+    .trust-card h3 { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 700; }
+    .trust-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    /* Spec & Builder */
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px; margin-bottom: 28px;
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; padding: 17px;
+      box-shadow: 0 10px 24px -22px rgba(35, 31, 27, 0.28);
+    }
+    .panel h2 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 16px; font-weight: 700; }
+    .panel p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .meta-list { list-style: none; padding: 0; margin: 11px 0 0; font-size: 13px; }
+    .meta-list li {
+      padding: 6px 0; border-bottom: 1px dashed var(--line);
+      display: flex; justify-content: space-between; gap: 10px;
+    }
+    .meta-list li:last-child { border-bottom: 0; }
+    .meta-list span { color: var(--muted); }
+    .meta-list strong, .meta-list a { color: var(--ink); text-decoration: none; font-weight: 600; }
+    .meta-list a:hover { color: var(--teal-touch); }
+    .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px; }
+
+    /* Footer */
+    .foot-note {
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--muted); padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .foot-note b { color: var(--navy-touch); font-weight: 700; }
+    .foot-note a { color: var(--teal-touch); text-decoration: none; font-weight: 600; }
+    .foot-note a:hover { text-decoration: underline; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(35, 31, 27, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 450px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+      box-shadow: 0 24px 54px -22px rgba(14, 32, 54, 0.45);
+    }
+    .modal-box h3 { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 19px; }
+    .modal-box p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--line);
+      color: var(--ink); border-radius: 9px; padding: 9px 11px; font-size: 13.5px;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="header">
-      <div class="brand">OmniQR</div>
-      <div class="slogan">Scan Smart. Stay Protected.</div>
-      <p class="lead">One scan connects people, safety alerts, digital identity, and verified reviews — without exposing personal numbers.</p>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">OmniQR</div>
+        <span class="brand-tag">SafeLane</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#directory">Tags</a>
+        <a href="#architecture">Controls</a>
+        <a href="#about">Builder</a>
+        <a href="activate.html">Activate</a>
+        <button type="button" class="nav-pill" id="openKitBtn">Enterprise Inquiry</button>
+      </nav>
     </header>
 
-    <section class="card">
-      <label for="tagInput">Tag Reference (Auto-detected from QR link)</label>
-      <div class="row">
-        <input id="tagInput" placeholder="e.g. OMN-VEH-001" maxlength="20" />
-        <button class="btn" id="verifyBtn" type="button">Check Tag</button>
+    <section class="intro">
+      <div class="origin-line">
+        <span class="origin-dot"></span>
+        <span>Raipur, Chhattisgarh • Digital Helping Hand</span>
       </div>
-      <div class="status" id="statusText">Enter or scan a tag to continue.</div>
+      <h1>A digital helping hand that saves time, life, and what matters.</h1>
+      <p>
+        Built for rapid public coordination—clearing blocked lanes, protecting elders and
+        children, and returning keys, bags, and pets without exposing personal phone
+        numbers or home addresses.
+      </p>
     </section>
 
-    <section class="card">
-      <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">Choose Experience</div>
-      <div class="grid">
-        <a class="tile" id="linkAct" href="activate.html">
-          <b>CoreSync →</b>
-          <span>Activate &amp; lock your tag privately</span>
-        </a>
-        <a class="tile" id="linkAlert" href="alert.html">
-          <b>SafeLane →</b>
-          <span>Instant alerts with masked contact</span>
-        </a>
-        <a class="tile" id="linkCard" href="card.html">
-          <b>FolioID →</b>
-          <span>Digital identity &amp; instant contact save</span>
-        </a>
-        <a class="tile" id="linkRev" href="review.html">
-          <b>EchoPulse →</b>
-          <span>Verified customer trust &amp; reviews</span>
-        </a>
+    <form class="jump-box" id="jumpForm">
+      <input id="tagInput" type="text" placeholder="Enter tag e.g. OMN-VEH-001" autocomplete="off" aria-label="Tag ID" />
+      <button type="submit" class="btn-primary">Open Tag</button>
+      <a href="activate.html" class="btn-sec">Activate new tag</a>
+      <a href="alert.html?tag=OMN-VEH-001" class="btn-sec">Live Alert Demo</a>
+      <button type="button" class="btn-sec" id="copySampleBtn">Copy sample URL</button>
+    </form>
+    <div class="jump-msg" id="jumpMsg" role="status" aria-live="polite"></div>
+
+    <div class="toolbar" id="directory">
+      <div class="section-label">Sample tags (001)</div>
+      <div class="filters" role="group" aria-label="Filter tags">
+        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-btn" data-filter="safety" aria-pressed="false">Safety &amp; Alerts</button>
+        <button type="button" class="filter-btn" data-filter="recovery" aria-pressed="false">Recovery &amp; Gate</button>
+        <button type="button" class="filter-btn" data-filter="business" aria-pressed="false">Card &amp; Review</button>
+      </div>
+    </div>
+
+    <div class="rows" id="rowsList">
+      <a class="row" data-group="safety" href="alert.html?tag=OMN-VEH-001">
+        <span class="code">VEH</span>
+        <div>
+          <div class="row-title">Vehicle Alert</div>
+          <div class="row-sub">Wrong parking, open lights/tyre, or crash alert • वाहन अलर्ट</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="safety" href="alert.html?tag=OMN-KID-001">
+        <span class="code">KID</span>
+        <div>
+          <div class="row-title">Child Safety</div>
+          <div class="row-sub">Lost child, school/security desk, or guardian ping • बाल सुरक्षा</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="safety" href="alert.html?tag=OMN-MED-001">
+        <span class="code">MED</span>
+        <div>
+          <div class="row-title">Old-Age &amp; Medical</div>
+          <div class="row-sub">Elder walk fall, hospital shift, allergy or caregiver alert • बुज़ुर्ग / मेडिकल</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="recovery" href="alert.html?tag=OMN-GAT-001">
+        <span class="code">GAT</span>
+        <div>
+          <div class="row-title">Digital Door Alerts</div>
+          <div class="row-sub">Visitor check-in, parcel drop, technician or guard relay • गेट अलर्ट</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="recovery" href="alert.html?tag=OMN-KEY-001">
+        <span class="code">KEY</span>
+        <div>
+          <div class="row-title">Keys</div>
+          <div class="row-sub">Found keys or reception handover without exposing address • चाबी वापसी</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="recovery" href="alert.html?tag=OMN-BAG-001">
+        <span class="code">BAG</span>
+        <div>
+          <div class="row-title">Bag / Valuables</div>
+          <div class="row-sub">Missing bag, laptop sleeve, or lost-and-found desk alert • बैग / सामान</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="safety" href="alert.html?tag=OMN-PET-001">
+        <span class="code">PET</span>
+        <div>
+          <div class="row-title">PET QR Belt</div>
+          <div class="row-sub">Collar/belt scan for safe return, wandering or vet help • पेट बेल्ट</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="business" href="card.html?tag=OMN-CRD-001">
+        <span class="code">CRD</span>
+        <div>
+          <div class="row-title">Digital Card</div>
+          <div class="row-sub">Instant tap contact card for teams, clinics &amp; desks • डिजिटल कार्ड</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+      <a class="row" data-group="business" href="review.html?tag=OMN-REV-001">
+        <span class="code">REV</span>
+        <div>
+          <div class="row-title">Feedback / Review</div>
+          <div class="row-sub">Quick rating &amp; service note for outlets and gates • फ़ीडबैक</div>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <section class="trust-grid" id="architecture">
+      <div class="trust-card">
+        <div class="trust-tag">Identity</div>
+        <h3>Masked Relay</h3>
+        <p>
+          Scan dispatches stay anonymous—no public phone numbers, home addresses, or app
+          install walls for either side.
+        </p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-tag">Throttle</div>
+        <h3>10-Minute Lock</h3>
+        <p>
+          Per-tag cooldowns, deduplicated request IDs, and false-scan reporting curb
+          repeat pings during busy shifts.
+        </p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-tag">Scope</div>
+        <h3>Bound Categories</h3>
+        <p>
+          Each code maps to its own escalation flow so vehicle, medical, and gate alerts
+          never cross wires.
+        </p>
       </div>
     </section>
 
-    <div class="foot">One Scan. Zero Exposure. • Privacy-first smart QR architecture</div>
-  </main>
+    <section class="grid-2" id="about">
+      <div class="panel">
+        <h2>Builder</h2>
+        <p>
+          Engineered for campuses, fleets, clinics, and residential gates on low-data
+          mobile networks.
+        </p>
+        <ul class="meta-list">
+          <li><span>Name</span><strong>Anmol Thakur</strong></li>
+          <li><span>Role</span><strong>Founder &amp; Product Architect</strong></li>
+          <li><span>Base</span><strong>Chhattisgarh, India</strong></li>
+          <li><span>Email</span><a href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a></li>
+        </ul>
+        <div class="panel-actions">
+          <a href="mailto:anmol21mol@gmail.com?subject=OmniQR%20Architecture%20Brief" class="btn-sec">Email Direct</a>
+          <a href="activate.html" class="btn-sec">Activate Tag</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Runtime Defaults</h2>
+        <p>
+          Built-in safeguards active on every scan and alert dispatch.
+        </p>
+        <ul class="meta-list">
+          <li><span>Location</span><strong>Unchecked until ticked</strong></li>
+          <li><span>Remarks</span><strong>Hidden until selected</strong></li>
+          <li><span>Lock Window</span><strong>10 minutes</strong></li>
+          <li><span>Audit Trail</span><strong>Timestamped IST</strong></li>
+        </ul>
+        <div class="panel-actions">
+          <button type="button" class="btn-primary" id="openKitBtnSecondary">Request Brief</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot-note">
+      <span><b>OmniQR</b> • SafeLane v2</span>
+      <span><a href="mailto:anmol21mol@gmail.com">anmol21mol@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <!-- Inquiry Modal -->
+  <div class="modal-bg" id="kitModal" role="dialog" aria-modal="true" aria-labelledby="kitModalTitle" aria-hidden="true">
+    <div class="modal-box">
+      <h3 id="kitModalTitle">Enterprise / Rollout Inquiry</h3>
+      <p>Share deployment scope for fleets, campuses, clinics, or townships.</p>
+      <form id="kitForm">
+        <div class="field">
+          <label for="kitName">Organization</label>
+          <input id="kitName" type="text" required placeholder="e.g. Fleet Ops / Gate Security" />
+        </div>
+        <div class="field">
+          <label for="kitCat">Primary Track</label>
+          <select id="kitCat">
+            <option value="VEH">VEH — Commuter &amp; Fleet Tags</option>
+            <option value="GAT">GAT — Gate &amp; Campus Check-In</option>
+            <option value="MED">MED — Elder Walk &amp; Clinical</option>
+            <option value="KID">KID — School &amp; Guardian</option>
+            <option value="PET">PET — QR Belt &amp; Collar Tags</option>
+            <option value="CRD">CRD — Digital Card</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="kitNote">Volume &amp; notes</label>
+          <textarea id="kitNote" rows="2" placeholder="e.g. 250 tags, custom prefix"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-sec" id="closeKitBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Compose Email</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxAlS5NiTmqP6yLK_mHP4oj67m8cgcwQyZW2cuZxxI6jdQs4B5NVSA2Xud6ZdNpS74r/exec";
-    const params = new URLSearchParams(window.location.search);
-    const input = document.getElementById("tagInput");
-    const statusEl = document.getElementById("statusText");
+    const jumpForm = document.getElementById("jumpForm");
+    const tagInput = document.getElementById("tagInput");
+    const jumpMsg = document.getElementById("jumpMsg");
 
-    function cleanTag(raw) {
-      const s = String(raw || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
-      const m = s.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
-      return m ? `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}` : "";
+    function setStatus(text, ok = false) {
+      jumpMsg.textContent = text;
+      jumpMsg.classList.toggle("is-ok", ok);
     }
 
-    function syncLinks() {
-      const t = cleanTag(input.value);
-      const q = t ? `?tag=${encodeURIComponent(t)}` : "";
-      document.getElementById("linkAct").href = `activate.html${q}`;
-      document.getElementById("linkAlert").href = `alert.html${q}`;
-      document.getElementById("linkCard").href = `card.html${q}`;
-      document.getElementById("linkRev").href = `review.html${q}`;
+    function parseTag(raw) {
+      const clean = String(raw || "").trim().toUpperCase().replace(/[_\s]+/g, "-");
+      const m = clean.match(/^OMN-([A-Z]{3})(?:-(\d+))?$/);
+      if (!m) return null;
+      return `OMN-${m[1]}-${(m[2] || "001").padStart(3, "0")}`;
     }
 
-    const initialTag = cleanTag(params.get("tag") || params.get("t") || params.get("id") || "");
-    if (initialTag) {
-      input.value = initialTag;
-      syncLinks();
+    function targetForTag(tag) {
+      const cat = tag.split("-")[1];
+      if (cat === "CRD") return `card.html?tag=${encodeURIComponent(tag)}`;
+      if (cat === "REV") return `review.html?tag=${encodeURIComponent(tag)}`;
+      return `alert.html?tag=${encodeURIComponent(tag)}`;
     }
 
-    input.addEventListener("input", syncLinks);
-
-    document.getElementById("verifyBtn").addEventListener("click", async () => {
-      const t = cleanTag(input.value);
-      if (!t) {
-        statusEl.textContent = "Enter a valid tag like OMN-VEH-001 or OMN-CRD-001.";
+    jumpForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const parsed = parseTag(tagInput.value);
+      if (!parsed) {
+        setStatus("Format: OMN-VEH-001 (or pick a sample row below).", false);
         return;
       }
-      input.value = t;
-      syncLinks();
-      statusEl.textContent = `Checking ${t}...`;
+      setStatus("", false);
+      location.href = targetForTag(parsed);
+    });
+
+    document.getElementById("copySampleBtn").addEventListener("click", async () => {
+      const parsed = parseTag(tagInput.value) || "OMN-VEH-001";
+      const fullUrl = new URL(targetForTag(parsed), location.href).href;
       try {
-        const res = await fetch(`${API_URL}?tag=${encodeURIComponent(t)}`);
-        const data = await res.json();
-        statusEl.textContent = data.found
-          ? `${t} is active and protected.`
-          : `${t} is ready for self-activation via CoreSync.`;
+        await navigator.clipboard.writeText(fullUrl);
+        setStatus(`Copied: ${fullUrl}`, true);
       } catch (_) {
-        statusEl.textContent = `${t} ready — select a module below.`;
+        setStatus(`Ready: ${fullUrl}`, true);
       }
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        document.querySelectorAll("#rowsList .row").forEach((row) => {
+          row.classList.toggle("hidden", f !== "all" && row.dataset.group !== f);
+        });
+      });
+    });
+
+    const kitModal = document.getElementById("kitModal");
+    let lastTrigger = null;
+
+    function openModal(e) {
+      lastTrigger = e.currentTarget;
+      kitModal.classList.add("open");
+      kitModal.setAttribute("aria-hidden", "false");
+      document.getElementById("kitName").focus();
+    }
+
+    function closeModal() {
+      kitModal.classList.remove("open");
+      kitModal.setAttribute("aria-hidden", "true");
+      if (lastTrigger) lastTrigger.focus();
+    }
+
+    document.getElementById("openKitBtn").addEventListener("click", openModal);
+    document.getElementById("openKitBtnSecondary").addEventListener("click", openModal);
+    document.getElementById("closeKitBtn").addEventListener("click", closeModal);
+    kitModal.addEventListener("click", (e) => { if (e.target === kitModal) closeModal(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && kitModal.classList.contains("open")) closeModal();
+    });
+
+    document.getElementById("kitForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const org = document.getElementById("kitName").value.trim();
+      const type = document.getElementById("kitCat").value;
+      const note = document.getElementById("kitNote").value.trim() || "—";
+      const subject = encodeURIComponent(`OmniQR Rollout Inquiry (${type})`);
+      const body = encodeURIComponent(`Organization: ${org}\nTrack: ${type}\nNotes: ${note}`);
+      closeModal();
+      location.href = `mailto:anmol21mol@gmail.com?subject=${subject}&body=${body}`;
     });
   </script>
 </body>
